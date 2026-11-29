@@ -795,6 +795,7 @@
       }
       hideIframeScrollbar(d2);
       const fresh = scanIframeHeadings(d2);
+      iframe.style.visibility = "visible";   // 目录挂载/放弃后都恢复可见，避免空白
       if (fresh.length < 2) { built.rail.style.display = "none"; return; }   // 重载后变短了
       bindTocItems(built, fresh);
       tocState = { items: built.items, iframe: iframe };
@@ -818,6 +819,7 @@
       d2.defaultView.addEventListener("resize", fit);
       d2.defaultView.addEventListener("load", fit);
       fit();
+      iframe.style.visibility = "visible";   // 高度已自适应，一次性展示（无滚动条闪烁）
       try { d2.defaultView.addEventListener("scroll", refreshTocActive, { passive: true }); } catch (e) { }
       refreshTocActive();
     };
@@ -833,7 +835,7 @@
     $list.querySelectorAll(".tree-report.active").forEach(function (el) { el.classList.remove("active"); });
     $docsList.querySelectorAll(".tree-report.active").forEach(function (el) { el.classList.remove("active"); });
     $main.innerHTML =
-      '<div class="special-frame"><iframe src="' + esc(sp.file) + '" title="' + esc(sp.title) + '" loading="lazy"></iframe></div>';
+      '<div class="special-frame"><iframe src="' + esc(sp.file) + '" title="' + esc(sp.title) + '" loading="lazy" style="visibility:hidden"></iframe></div>';
     const spFrame = $main.querySelector(".special-frame iframe");
     if (spFrame) {
       const tryMount = function () {
@@ -842,6 +844,7 @@
       const doc = spFrame.contentDocument;
       if (doc && doc.readyState === "complete" && doc.body && doc.body.querySelector("h1,h2,h3")) tryMount();
       else spFrame.addEventListener("load", tryMount);
+      setTimeout(function () { spFrame.style.visibility = "visible"; }, 3000);   // 兜底：任何路径都不会长时间空白
     }
     window.scrollTo({ top: 0 });
   }
@@ -892,7 +895,7 @@
     $docsList.querySelectorAll(".tree-report.active").forEach(function (el) { el.classList.remove("active"); });
     $specialList.querySelectorAll(".tree-report.active").forEach(function (el) { el.classList.remove("active"); });
     $main.innerHTML =
-      '<div class="special-frame tutorial-frame"><iframe src="' + esc(t.file) + '" title="' + esc(t.title) + '" loading="lazy"></iframe></div>';
+      '<div class="special-frame tutorial-frame"><iframe src="' + esc(t.file) + '" title="' + esc(t.title) + '" loading="lazy" style="visibility:hidden"></iframe></div>';
     const tuFrame = $main.querySelector(".special-frame iframe");
     if (tuFrame) {
       const tryMount = function () {
@@ -901,6 +904,7 @@
       const doc = tuFrame.contentDocument;
       if (doc && doc.readyState === "complete" && doc.body && doc.body.querySelector("h1,h2,h3")) tryMount();
       else tuFrame.addEventListener("load", tryMount);
+      setTimeout(function () { tuFrame.style.visibility = "visible"; }, 3000);   // 兜底
     }
     window.scrollTo({ top: 0 });
   }
