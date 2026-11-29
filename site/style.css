@@ -61,7 +61,7 @@ body {
   left: 0;
   top: 0;
   bottom: 0;
-  width: 220px;
+  width: 264px;
   overflow-y: auto;
   padding: 12px 10px 16px;
   background: var(--panel);
@@ -369,7 +369,7 @@ body {
 
 /* ===== 主区：铺满剩余宽度 ===== */
 .main {
-  margin-left: 220px;
+  margin-left: 264px;
   flex: 1;
   min-width: 0;
   background: var(--panel);
