@@ -10,7 +10,8 @@
 <button class="menu-float" id="menuToggle" aria-label="打开菜单">☰</button>
 
 <div class="layout">
-  <aside class="sidebar">
+  <aside class="sidebar" id="sidebar">
+    <button class="side-collapse" id="sideCollapse" title="收起侧边栏" aria-pressed="false">◀</button>
     <div class="side-controls">
       <div class="search-box">
         <input type="search" id="search" placeholder="搜索代码 / 名称 / 评级…" autocomplete="off">
@@ -39,13 +40,13 @@
       <span class="se-icon">⭐</span>
       <span class="se-body"><b>精选</b><small>精选标的 · 组合决策</small></span>
     </div>
-    <div class="section-label">📑 专题报告</div>
+    <div class="section-label"><span class="sl-emoji">📑</span><span class="sl-text">专题报告</span></div>
     <nav class="report-list" id="specialList"></nav>
-    <div class="section-label">📚 教程</div>
+    <div class="section-label"><span class="sl-emoji">📚</span><span class="sl-text">教程</span></div>
     <nav class="report-list" id="tutorialsList"></nav>
-    <div class="section-label">📄 每日报告文档</div>
+    <div class="section-label"><span class="sl-emoji">📄</span><span class="sl-text">每日报告文档</span></div>
     <nav class="report-list" id="docsList"></nav>
-    <div class="section-label">🤖 TradingAgents 报告</div>
+    <div class="section-label"><span class="sl-emoji">🤖</span><span class="sl-text">TradingAgents 报告</span></div>
     <nav class="report-list" id="reportList"></nav>
   </aside>
   <main class="main" id="main">

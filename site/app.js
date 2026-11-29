@@ -62,6 +62,23 @@
     if (!isMobile()) closeDrawer();
   });
 
+  // ---------- 侧栏收缩（参考 newhot.org：小圆钮切换 完整/图标迷你栏） ----------
+  const $sideCollapse = document.getElementById("sideCollapse");
+  if ($sideCollapse) {
+    const applyCollapse = function () {
+      const c = localStorage.getItem("sbCollapsed") === "1";
+      document.body.classList.toggle("side-collapsed", c);
+      $sideCollapse.textContent = c ? "▶" : "◀";
+      $sideCollapse.setAttribute("aria-pressed", c ? "true" : "false");
+      $sideCollapse.title = c ? "展开侧边栏" : "收起侧边栏";
+    };
+    applyCollapse();
+    $sideCollapse.addEventListener("click", function () {
+      localStorage.setItem("sbCollapsed", localStorage.getItem("sbCollapsed") === "1" ? "0" : "1");
+      applyCollapse();
+    });
+  }
+
   marked.setOptions({ breaks: true, gfm: true });
 
   // ---------- Hash 路由（支持浏览器/手机滑动回退） ----------

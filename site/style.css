@@ -55,7 +55,45 @@ body {
   min-height: 100vh;
 }
 
-/* ===== 侧栏：固定左侧 220px，全高 ===== */
+/* ===== 侧栏收缩开关（小圆钮贴右缘，参考 newhot.org） ===== */
+.side-collapse {
+  position: absolute;
+  right: -11px;
+  top: 18px;
+  z-index: 20;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text-dim);
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 10px rgba(15, 20, 30, .14);
+  transition: color .15s, border-color .15s;
+  padding: 0;
+}
+.side-collapse:hover { color: var(--text); border-color: var(--text-dim); }
+
+/* 收起态：图标迷你栏（仅桌面生效） */
+@media (min-width: 901px) {
+  body.side-collapsed .sidebar { width: 56px; padding: 12px 8px; }
+  body.side-collapsed .main { margin-left: 56px; }
+  body.side-collapsed .side-controls,
+  body.side-collapsed .side-row,
+  body.side-collapsed .report-list,
+  body.side-collapsed .summary-entry .se-body,
+  body.side-collapsed .section-label .sl-text { display: none; }
+  body.side-collapsed .summary-entry { justify-content: center; padding: 10px 6px; }
+  body.side-collapsed .summary-entry .se-icon { font-size: 18px; }
+  body.side-collapsed .section-label { font-size: 17px; text-align: center; margin: 10px 0 6px; }
+}
+
+/* ===== 侧栏：固定左侧 264px，全高 ===== */
 .sidebar {
   position: fixed;
   left: 0;
@@ -786,7 +824,8 @@ body.dark .ev-line .ev-label { background: rgba(20,24,34,.75); }
 @media (max-width: 900px) {
   .menu-float { display: flex; }
 
-  /* 侧栏 → 左侧抽屉 */
+  /* 侧栏 → 左侧抽屉（收缩钮隐藏） */
+  .side-collapse { display: none; }
   .sidebar {
     width: min(84vw, 300px);
     z-index: 50;
