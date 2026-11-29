@@ -631,6 +631,142 @@
     $specialList.innerHTML = html;
   }
 
+  // ---------- 右侧文章目录（参考 newhot.org：正文居中 + sticky 目录栏） ----------
+  let tocState = null;
+  let tocSeq = 0;
+
+  function refreshTocActive() {
+    if (!tocState) return;
+    const first = tocState.items[0] && tocState.items[0].el;
+    if (!first) return;   // iframe 重载绑定前不判定死亡
+    const alive = document.contains(first) || (first.ownerDocument && first.ownerDocument.contains(first));
+    if (!alive) { tocState = null; return; }
+    let act = tocState.items[0];
+    tocState.items.forEach(function (it) {
+      try { if (it.el && it.el.getBoundingClientRect().top <= 90) act = it; } catch (e) { }
+    });
+    tocState.items.forEach(function (it) { it.a.classList.toggle("active", it === act); });
+  }
+  window.addEventListener("scroll", refreshTocActive, { passive: true });
+
+  function buildTocRail(heads) {
+    // heads: [{lvl, text, el?}]（iframe 场景 el 可后补——移动 iframe 会触发重载，节点会失效）
+    const rail = document.createElement("aside");
+    rail.className = "toc-rail";
+    rail.innerHTML = '<div class="toc-title">文章目录</div>';
+    const nav = document.createElement("nav");
+    nav.className = "toc";
+    rail.appendChild(nav);
+    let n2 = 0;
+    const items = [];
+    heads.forEach(function (h) {
+      if (h.lvl === 2) n2++;
+      const a = document.createElement("a");
+      a.className = "toc-item" + (h.lvl === 3 ? " lvl3" : "");
+      a.innerHTML = '<span class="toc-num">' + (h.lvl === 2 ? n2 : "") + "</span>" +
+        '<span class="toc-txt">' + esc(h.text) + "</span>";
+      a.title = h.text;
+      const item = { el: h.el || null, a: a, lvl: h.lvl, text: h.text };
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        if (!item.el) return;
+        try { item.el.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (err) { /* ignore */ }
+      });
+      nav.appendChild(a);
+      items.push(item);
+    });
+    return { rail: rail, nav: nav, items: items };
+  }
+
+  function bindTocItems(built, freshHeads) {
+    // 把目录条目绑定到（重载后的）真实标题节点上；数量对不上就按新扫描重建链接
+    if (freshHeads.length !== built.items.length) {
+      built.nav.innerHTML = "";
+      let n2 = 0;
+      built.items = freshHeads.map(function (h) {
+        if (h.lvl === 2) n2++;
+        const a = document.createElement("a");
+        a.className = "toc-item" + (h.lvl === 3 ? " lvl3" : "");
+        a.innerHTML = '<span class="toc-num">' + (h.lvl === 2 ? n2 : "") + "</span>" +
+          '<span class="toc-txt">' + esc(h.text) + "</span>";
+        a.title = h.text;
+        const item = { el: h.el, a: a, lvl: h.lvl, text: h.text };
+        a.addEventListener("click", function (e) {
+          e.preventDefault();
+          try { h.el.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (err) { /* ignore */ }
+        });
+        built.nav.appendChild(a);
+        return item;
+      });
+      return;
+    }
+    built.items.forEach(function (it, idx) {
+      it.el = freshHeads[idx].el;
+      try { it.el.id = "tocsec-" + (++tocSeq); } catch (e) { }
+    });
+  }
+
+  function mountMdToc() {
+    const content = document.getElementById("content");
+    if (!content) return;
+    const md = content.querySelector(".md");
+    if (!md) return;
+    const heads = Array.from(md.querySelectorAll("h2, h3"))
+      .map(function (h) { return { el: h, lvl: h.tagName === "H2" ? 2 : 3, text: (h.textContent || "").trim() }; })
+      .filter(function (h) { return h.text; });
+    if (heads.length < 2) return;   // 太短不挂目录
+    const body = document.createElement("div");
+    body.className = "detail-body";
+    while (content.firstChild) body.appendChild(content.firstChild);
+    const built = buildTocRail(heads);
+    content.classList.add("detail-wrap");
+    content.appendChild(body);
+    content.appendChild(built.rail);
+    tocState = { items: built.items };
+    refreshTocActive();
+  }
+
+  function scanIframeHeadings(doc) {
+    return Array.from(doc.querySelectorAll("h2, h3"))
+      .map(function (h) { return { el: h, lvl: h.tagName === "H2" ? 2 : 3, text: (h.textContent || "").trim() }; })
+      .filter(function (h) { return h.text; });
+  }
+
+  function mountIframeToc(iframe) {
+    if (iframe.closest(".detail-wrap-iframe")) return;   // 防止重复挂载
+    let doc;
+    try { doc = iframe.contentDocument; } catch (e) { return; }
+    if (!doc || !doc.body || doc.readyState !== "complete") return;
+    const heads = scanIframeHeadings(doc);
+    if (heads.length < 2) return;
+    const frameBox = iframe.closest(".special-frame") || iframe.parentElement;
+    const main = frameBox.closest(".main") || document.getElementById("main");
+    if (!main) return;
+    // 先扫文本建目录，再移动 iframe——移动会触发重载，旧标题节点全部失效，
+    // 所以等重载完成后重新扫描并绑定真实节点
+    const built = buildTocRail(heads.map(function (h) { return { lvl: h.lvl, text: h.text }; }));
+    const grid = document.createElement("div");
+    grid.className = "detail-wrap-iframe";
+    main.appendChild(grid);
+    grid.appendChild(frameBox);
+    grid.appendChild(built.rail);
+    const doc0 = doc;   // 移动前的旧文档引用，用于判断重载是否已完成
+    const bind = function () {
+      const d2 = iframe.contentDocument;
+      if (!d2 || d2 === doc0 || d2.readyState !== "complete") {
+        iframe.addEventListener("load", function () { bind(); }, { once: true });
+        return;
+      }
+      const fresh = scanIframeHeadings(d2);
+      if (fresh.length < 2) { built.rail.style.display = "none"; return; }   // 重载后变短了
+      bindTocItems(built, fresh);
+      tocState = { items: built.items };
+      try { d2.defaultView.addEventListener("scroll", refreshTocActive, { passive: true }); } catch (e) { }
+      refreshTocActive();
+    };
+    iframe.addEventListener("load", function () { bind(); }, { once: true });   // DOM 移动必然触发重载
+  }
+
   function renderSpecial(sp) {
     currentId = sp.id;
     currentView = "special";
@@ -647,6 +783,15 @@
       (sp.desc ? '<div class="report-summary">' + esc(sp.desc) + "</div>" : "") +
       "</div>" +
       '<div class="special-frame"><iframe src="' + esc(sp.file) + '" title="' + esc(sp.title) + '" loading="lazy"></iframe></div>';
+    const spFrame = $main.querySelector(".special-frame iframe");
+    if (spFrame) {
+      const tryMount = function () {
+        if (currentView === "special" && currentId === sp.id) mountIframeToc(spFrame);
+      };
+      const doc = spFrame.contentDocument;
+      if (doc && doc.readyState === "complete" && doc.body && doc.body.querySelector("h1,h2,h3")) tryMount();
+      else spFrame.addEventListener("load", tryMount);
+    }
     window.scrollTo({ top: 0 });
   }
 
@@ -697,6 +842,15 @@
     $specialList.querySelectorAll(".tree-report.active").forEach(function (el) { el.classList.remove("active"); });
     $main.innerHTML =
       '<div class="special-frame tutorial-frame"><iframe src="' + esc(t.file) + '" title="' + esc(t.title) + '" loading="lazy"></iframe></div>';
+    const tuFrame = $main.querySelector(".special-frame iframe");
+    if (tuFrame) {
+      const tryMount = function () {
+        if (currentView === "tutorial" && currentId === t.id) mountIframeToc(tuFrame);
+      };
+      const doc = tuFrame.contentDocument;
+      if (doc && doc.readyState === "complete" && doc.body && doc.body.querySelector("h1,h2,h3")) tryMount();
+      else tuFrame.addEventListener("load", tryMount);
+    }
     window.scrollTo({ top: 0 });
   }
 
@@ -847,6 +1001,7 @@
       .then(function (text) {
         $content.classList.remove("loading");
         $content.innerHTML = '<div class="md">' + marked.parse(text) + "</div>";
+        mountMdToc();
       })
       .catch(function (err) {
         if (err.name === "AbortError") return;
@@ -1201,6 +1356,7 @@
         $content.classList.remove("loading");
         $content.innerHTML = '<div class="md">' + marked.parse(text) + "</div>";
         $content.scrollTop = 0;
+        mountMdToc();
       })
       .catch(function (err) {
         if (err.name === "AbortError") return;
