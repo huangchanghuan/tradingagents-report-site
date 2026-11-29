@@ -32,7 +32,8 @@ THS_START_YEAR = {"sh000001": 1990, "sz399001": 1993, "sz399006": 2010}
 
 
 def fetch_monthly_ths(symbol, end_str):
-    """同花顺 d.10jqka.com.cn 月线（回退源，只有收盘价）。返回 [(month, close, high, low)]，高/低退化为收盘。"""
+    """同花顺 d.10jqka.com.cn 月线（回退源，含 OHLC）。返回 [(month, close, high, low)]。
+    字段格式：date,open,high,low,close,volume（已验证：上证 2007-10 high=6124.04）。"""
     code = THS_CODES[symbol]
     y0, y1 = THS_START_YEAR[symbol], int(end_str[:4])
     seen = {}
@@ -56,35 +57,82 @@ def fetch_monthly_ths(symbol, end_str):
             d = p[0]                          # 'YYYYMMDD' = 当月最后交易日
             m = d[:4] + "-" + d[4:6]
             if m <= end_str[:7]:
-                seen[m] = float(p[4])         # p[4] = 收盘
+                seen[m] = (float(p[4]), float(p[2]), float(p[3]))   # close, high, low
         time.sleep(0.6)                       # 限速，避免触发节流
-    return [(m, c, c, c) for m, c in sorted(seen.items())]
+    return [(m, c, h, l) for m, (c, h, l) in sorted(seen.items())]
 
 
 def fetch_monthly(symbol):
-    """腾讯月线（不复权，指数无除权）。返回 [(month, close, high, low)]"""
+    """腾讯月线（不复权，指数无除权）。返回 [(month, close, high, low)]。
+    设 GEN_FORCE_THS=1 可强制走同花顺回退源（模拟腾讯被 WAF 拦的机器，用于测试）。"""
+    if os.environ.get("GEN_FORCE_THS"):
+        raise RuntimeError("GEN_FORCE_THS=1，强制降级同花顺")
     url = ("https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?"
            f"param={symbol},month,1990-01-01,{END},640,")
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Referer": "https://gu.qq.com/"})
-    data = json.loads(urllib.request.urlopen(req, timeout=20).read().decode("utf-8"))["data"][symbol]
-    rows = data.get("month") or data.get("qfqmonth")
-    if not rows:
-        raise RuntimeError(f"{symbol} 月线为空")
-    out = []
-    for r in rows:
-        d = r[0]                       # '2026-11-25'（当月为进行中的月线，日期=最新交易日）
-        out.append((d[:7], float(r[2]), float(r[3]), float(r[4])))
-    return out
+    last_err = None
+    for attempt in range(3):   # 腾讯有间歇性 WAF/超时，退避重试
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Referer": "https://gu.qq.com/"})
+            data = json.loads(urllib.request.urlopen(req, timeout=20).read().decode("utf-8"))["data"][symbol]
+            rows = data.get("month") or data.get("qfqmonth")
+            if not rows:
+                raise RuntimeError(f"{symbol} 月线为空")
+            out = []
+            for r in rows:
+                d = r[0]                       # '2026-11-25'（当月为进行中的月线，日期=最新交易日）
+                out.append((d[:7], float(r[2]), float(r[3]), float(r[4])))
+            return out
+        except Exception as e:  # noqa: BLE001
+            last_err = e
+            time.sleep(2 + attempt * 3)
+    raise RuntimeError(f"腾讯月线 3 次重试均失败: {last_err.__class__.__name__}")
+
+
+_THS_DAILY_CACHE = {}
+
+
+def _ths_daily_year(symbol, year):
+    """同花顺日线年文件（11/YYYY.js），返回 [(date 'YYYYMMDD', high, low)]，失败返回 []。"""
+    key = (symbol, year)
+    if key not in _THS_DAILY_CACHE:
+        try:
+            url = f"http://d.10jqka.com.cn/v6/line/hs_{THS_CODES[symbol]}/11/{year}.js"
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Referer": "http://stock.10jqka.com.cn/"})
+            txt = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "ignore")
+            payload = json.loads(re.search(r"\((.*)\)\s*;?\s*$", txt, re.S).group(1))
+            rows = []
+            for r in payload.get("data", "").split(";"):
+                if not r:
+                    continue
+                p = r.split(",")
+                rows.append((p[0], float(p[2]), float(p[3])))   # date, high, low
+            _THS_DAILY_CACHE[key] = rows
+        except Exception:
+            _THS_DAILY_CACHE[key] = []
+        time.sleep(0.4)
+    return _THS_DAILY_CACHE[key]
 
 
 def fetch_daily_window(symbol, start, end):
-    """腾讯日线 [(date, high, low)]，用于精修底部月内的先后顺序（月线分不清月内高低先后）。"""
-    url = ("https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?"
-           f"param={symbol},day,{start},{end},640,")
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Referer": "https://gu.qq.com/"})
-    data = json.loads(urllib.request.urlopen(req, timeout=20).read().decode("utf-8"))["data"][symbol]
-    rows = data.get("day") or data.get("qfqday") or []
-    return [(r[0][:10], float(r[3]), float(r[4])) for r in rows]
+    """日线 [(date, high, low)]：腾讯优先（被 WAF 拦/超时则）降级同花顺日线年文件。
+    用于精修底部月内的先后顺序（月线分不清月内高低先后）。"""
+    try:
+        url = ("https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?"
+               f"param={symbol},day,{start},{end},640,")
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Referer": "https://gu.qq.com/"})
+        data = json.loads(urllib.request.urlopen(req, timeout=20).read().decode("utf-8"))["data"][symbol]
+        rows = data.get("day") or data.get("qfqday") or []
+        if rows:
+            return [(r[0][:10], float(r[3]), float(r[4])) for r in rows]
+    except Exception:
+        pass
+    out = []
+    for y in range(int(start[:4]), int(end[:4]) + 1):
+        out.extend(_ths_daily_year(symbol, y))
+    sel = [(d, h, l) for d, h, l in out if start <= d <= end]
+    if not sel:
+        raise RuntimeError("腾讯与同花顺日线均不可用")
+    return sel
 
 
 def _post_low_high(symbol, months, highs, j, tv_lo, ongoing):
@@ -376,12 +424,13 @@ def main():
     def entry_row(sym_name):
         pass
 
-    note = (f'<p class="note">数据：{source}月线，统计区间至 {END}（末月为进行中的月线）；'
+    note = (f'<p class="note">数据：{source}月线（含OHLC，指数无复权），统计区间至 {END}'
+            f'（末月为进行中的月线）；'
             f'事件检测与磨底/收复/反弹统计按月收盘价；<b>顶点位/底点位/最大跌幅为盘中极值口径</b>'
-            f'（顶=顶部月±1月内最高价，底=顶部次月~底部次月最低价，进行中事件延伸至最新——'
-            f'收盘见底后次月常见盘中新低，如创业板 2024-01 收盘见底、2024-02-05 盘中 1522）；'
-            f'回撤事件按之字形算法拆分（反弹/回调 ≥20% 确认拐点），只保留收盘口径跌幅 ≥30% 的事件；'
-            f'{"同花顺回退源无盘中高低价，极值退化为收盘价。" if source == "同花顺" else ""}</p>')
+            f'（顶=顶部月±1月内最高价，底=盘中最低点所在月，进行中事件延伸至最新——'
+            f'收盘见底后次月常见盘中新低，如创业板 2024-01 收盘见底、2024-02-05 盘中 1483）；'
+            f'回撤事件按之字形算法拆分（反弹/回调 ≥20% 确认拐点），只保留收盘口径跌幅 ≥30% 的事件。'
+            f'{"数据源为同花顺回退源（腾讯行情在本机被WAF拦截），口径与腾讯版完全一致。" if source == "同花顺" else ""}</p>')
 
     dist = (f'<div class="card"><b>分布解读：</b>{n_ev} 次事件中，跌破 -30% 后<b>中位数还要再跌约 '
             f'{abs(med) * 100:.0f}%</b>，但尾部极危险：<br>'
