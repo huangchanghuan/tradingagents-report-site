@@ -836,6 +836,7 @@ body.dark .ev-line .ev-label { background: rgba(20,24,34,.75); }
 
 @media (max-width: 900px) {
   .mobile-bar { display: flex; }
+  .mobile-bar .menu-float { display: flex; }   /* 按钮本体也要显示 */
 
   /* 内容从顶条下开始，滚动时被顶条干净遮住（不透明背景） */
   .main { margin-top: 46px; }
