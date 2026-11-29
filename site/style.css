@@ -93,7 +93,7 @@ body {
   body.side-collapsed .section-label { font-size: 17px; text-align: center; margin: 10px 0 6px; }
 }
 
-/* ===== 侧栏：固定左侧 264px，全高 ===== */
+/* ===== 侧栏：固定左侧 264px，全高（滚动条隐藏，滚轮/触摸仍可滚） ===== */
 .sidebar {
   position: fixed;
   left: 0;
@@ -104,8 +104,9 @@ body {
   padding: 12px 10px 16px;
   background: var(--panel);
   border-right: 1px solid var(--border);
-  scrollbar-width: thin;
+  scrollbar-width: none;
 }
+.sidebar::-webkit-scrollbar { display: none; }
 
 /* 侧栏搜索框（顶栏已移除，样式收敛到侧栏） */
 .search-box input {
@@ -688,7 +689,7 @@ body.dark .ev-line .ev-label { background: rgba(20,24,34,.75); }
 /* ===== 文章详情：正文居中 + 右侧目录栏（参考 newhot.org 布局） ===== */
 .content.detail-wrap {
   display: grid;
-  grid-template-columns: minmax(0, 860px) clamp(190px, 15vw, 280px);
+  grid-template-columns: minmax(0, 930px) clamp(140px, 11vw, 210px);
   gap: 34px;
   justify-content: center;
   padding: 8px 26px 46px;
@@ -739,7 +740,7 @@ body.dark .ev-line .ev-label { background: rgba(20,24,34,.75); }
 /* iframe 视图（专题/教程）：iframe 占左列，目录栏占右列 */
 .detail-wrap-iframe {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(190px, 15vw, 280px);
+  grid-template-columns: minmax(0, 1fr) clamp(140px, 11vw, 210px);
   gap: 22px;
   padding: 14px 18px 18px;
   align-items: start;

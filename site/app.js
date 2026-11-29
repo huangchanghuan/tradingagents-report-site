@@ -153,14 +153,17 @@
     } else if (st.view === "special") {
       const sp = SPECIALS.find(function (s) { return s.id === st.id; });
       if (sp) renderSpecial(sp);
-      else renderSummaryView(); // 专题未加载/不存在，先回总结页
+      else if (!specialsLoaded) renderLoadingView(); // 数据还没到：占位，不要先闪总结页
+      else renderSummaryView(); // 数据已到但确实不存在
     } else if (st.view === "tutorial") {
       const tut = findTutorial(st.id);
       if (tut) renderTutorial(tut);
+      else if (!tutorialsLoaded) renderLoadingView();
       else renderSummaryView(); // 教程未加载/不存在，先回总结页
     } else if (st.view === "doc") {
       const doc = TDOCS.find(function (d) { return d.id === st.id; });
       if (doc) renderDoc(doc);
+      else if (!tdocsLoaded) renderLoadingView();
       else renderSummaryView(); // 文档未加载/不存在，先回总结页
     } else {
       renderSummaryView();
@@ -646,6 +649,11 @@
   // ---------- 右侧文章目录（参考 newhot.org：正文居中 + sticky 目录栏） ----------
   let tocState = null;
   let tocSeq = 0;
+  let tdocsLoaded = false, specialsLoaded = false, tutorialsLoaded = false;
+
+  function renderLoadingView() {
+    $main.innerHTML = '<div class="placeholder"><div class="placeholder-icon">⏳</div><p>加载中…</p></div>';
+  }
 
   function refreshTocActive() {
     if (!tocState) return;
@@ -746,6 +754,19 @@
       .filter(function (h) { return h.text; });
   }
 
+  // iframe 文章滚动走主页面滚动条（iframe 高度自适应），内部滚动条彻底隐藏，
+  // 避免加载期"先出现滚动条再跳动消失"和滚动条宽度占位
+  function hideIframeScrollbar(doc) {
+    if (!doc || !doc.head) return;
+    try {
+      if (doc.getElementById("no-iframe-sb")) return;
+      const st = doc.createElement("style");
+      st.id = "no-iframe-sb";
+      st.textContent = "html{overflow-y:hidden;scrollbar-width:none;} ::-webkit-scrollbar{width:0;height:0;display:none;}";
+      doc.head.appendChild(st);
+    } catch (e) { }
+  }
+
   function mountIframeToc(iframe) {
     if (iframe.closest(".detail-wrap-iframe")) return;   // 防止重复挂载
     let doc;
@@ -765,12 +786,14 @@
     grid.appendChild(frameBox);
     grid.appendChild(built.rail);
     const doc0 = doc;   // 移动前的旧文档引用，用于判断重载是否已完成
+    hideIframeScrollbar(doc0);
     const bind = function () {
       const d2 = iframe.contentDocument;
       if (!d2 || d2 === doc0 || d2.readyState !== "complete") {
         iframe.addEventListener("load", function () { bind(); }, { once: true });
         return;
       }
+      hideIframeScrollbar(d2);
       const fresh = scanIframeHeadings(d2);
       if (fresh.length < 2) { built.rail.style.display = "none"; return; }   // 重载后变短了
       bindTocItems(built, fresh);
@@ -1457,6 +1480,7 @@
     .then(function (tdata) {
       if (!tdata) return;
       TDOCS = tdata.docs || [];
+      tdocsLoaded = true;
       populateDateOptions();
       renderDocs();
       // 若初始 hash 指向某篇文档（当时 tdocs 尚未加载），补渲染
@@ -1470,6 +1494,7 @@
     .then(function (sdata) {
       if (!sdata) return;
       SPECIALS = sdata.reports || [];
+      specialsLoaded = true;
       renderSpecials();
       // 总结页可能在 SPECIALS 加载前已渲染（跳转链接缺失），补渲染
       if (currentView === "summary") renderSummaryView();
@@ -1484,6 +1509,7 @@
     .then(function (tutData) {
       if (!tutData) return;
       TUTORIAL_GROUPS = tutData.groups || [];
+      tutorialsLoaded = true;
       renderTutorials();
       // 若初始 hash 指向某篇教程（当时 tutorials 尚未加载），补渲染
       const st = parseHash();
