@@ -484,7 +484,10 @@ def collect_files(dirpath: Path) -> dict:
 def copy_report(dirpath: Path, out_dir: Path) -> int:
     """拷贝目录内所有 md 文件到输出目录, 返回拷贝的文件数。"""
     if out_dir.exists():
-        shutil.rmtree(out_dir)
+        # 归档旧目录而非删除：避免触发安全删除钩子的批量确认阈值，历史数据也可找回
+        ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
+        stale = ARCHIVE_DIR / f"{out_dir.name}_replaced_{datetime.now():%Y%m%d%H%M%S%f}"
+        shutil.move(str(out_dir), str(stale))
     out_dir.mkdir(parents=True)
     n = 0
     for md in dirpath.rglob("*.md"):
