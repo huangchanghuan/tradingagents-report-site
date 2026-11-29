@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-A股指数历史大暴跌复盘专题报告生成器（数据口径：腾讯月线收盘价，指数无复权）
-刷新 site/special/ashare-crash-review-20261105.html
+A股指数历史大暴跌复盘专题报告生成器。
+口径：月线收盘价做之字形事件检测与磨底/收复/反弹统计；
+顶点位=顶部月附近盘中最高，底点位=底部月附近盘中最低（极值窗口向后多看一个月，
+覆盖"收盘见底后次月盘中新低"的情形，如创业板 2024-02 盘中 1522）。
+刷新 site/special/ashare-crash-review-20261105.html，并同步更新 special.json 的 date/desc。
 用法：python3 gen_crash_review.py [截止日期，默认今天]
 """
 import json
@@ -29,7 +32,7 @@ THS_START_YEAR = {"sh000001": 1990, "sz399001": 1993, "sz399006": 2010}
 
 
 def fetch_monthly_ths(symbol, end_str):
-    """同花顺 d.10jqka.com.cn 月线（收盘价口径）。返回 [(month 'YYYY-MM', close)]"""
+    """同花顺 d.10jqka.com.cn 月线（回退源，只有收盘价）。返回 [(month, close, high, low)]，高/低退化为收盘。"""
     code = THS_CODES[symbol]
     y0, y1 = THS_START_YEAR[symbol], int(end_str[:4])
     seen = {}
@@ -55,11 +58,11 @@ def fetch_monthly_ths(symbol, end_str):
             if m <= end_str[:7]:
                 seen[m] = float(p[4])         # p[4] = 收盘
         time.sleep(0.6)                       # 限速，避免触发节流
-    return sorted(seen.items())
+    return [(m, c, c, c) for m, c in sorted(seen.items())]
 
 
 def fetch_monthly(symbol):
-    """腾讯月线（不复权，指数无除权）。返回 [(month 'YYYY-MM', close)]"""
+    """腾讯月线（不复权，指数无除权）。返回 [(month, close, high, low)]"""
     url = ("https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?"
            f"param={symbol},month,1990-01-01,{END},640,")
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Referer": "https://gu.qq.com/"})
@@ -70,7 +73,7 @@ def fetch_monthly(symbol):
     out = []
     for r in rows:
         d = r[0]                       # '2026-11-25'（当月为进行中的月线，日期=最新交易日）
-        out.append((d[:7], float(r[2])))
+        out.append((d[:7], float(r[2]), float(r[3]), float(r[4])))
     return out
 
 
@@ -113,7 +116,7 @@ def months_between(a, b):
     return (y2 - y1) * 12 + (m2 - m1)
 
 
-def analyze(months, closes):
+def analyze(months, closes, highs, lows):
     pivots = zigzag(closes)
     n = len(closes)
     events = []
@@ -125,6 +128,13 @@ def analyze(months, closes):
         if dd > -0.30:
             continue
         peak, trough = months[i], months[j]
+        # 盘中极值：顶=顶部月±1 月内的最高价，底=顶部次月~底部次月的最低价。
+        # 窗口向后多看一个月：收盘口径的"底部月"次月常见盘中新低（如创业板 2024-01 收盘见底、
+        # 2024-02-05 盘中 1522）；进行中的事件延伸到序列末尾。
+        pv_hi = max(highs[max(i - 1, 0):min(i + 2, j + 1)])
+        lo_end = (n if not (ci and cj) else min(j + 2, n))
+        tv_lo = min(lows[i + 1:lo_end])
+        dd_ext = tv_lo / pv_hi - 1
         # 收复前高：底部之后首个 close >= 顶部 close 的月份
         rec = None
         for t in range(j + 1, n):
@@ -143,8 +153,9 @@ def analyze(months, closes):
                 break
         further = closes[j] / closes[entry] - 1 if entry is not None else 0.0
         events.append({
-            "peak": peak, "pv": closes[i], "trough": trough, "tv": closes[j],
-            "dd": dd, "dur": j - i, "recover": rec, "ongoing": not (ci and cj),
+            "peak": peak, "pv": closes[i], "pv_hi": pv_hi, "trough": trough, "tv": closes[j],
+            "tv_lo": tv_lo, "dd": dd, "dd_ext": dd_ext, "dur": j - i, "recover": rec,
+            "ongoing": not (ci and cj),
             "r12": r12, "r24": r24, "rall": rall,
             "entry": months[entry] if entry is not None else trough,
             "entry_v": closes[entry] if entry is not None else closes[j],
@@ -186,7 +197,7 @@ def render_svg(months, closes, events, name):
         i = months.index(ev["peak"]); j = months.index(ev["trough"])
         x0, x1 = X(i), X(j)
         parts.append(f'<rect x="{x0:.1f}" y="20" width="{max(x1 - x0, 2):.1f}" height="245" '
-                     f'fill="{tier_color(ev["dd"])}" opacity="0.55"/>')
+                     f'fill="{tier_color(ev["dd_ext"])}" opacity="0.55"/>')
         # 标签防重叠：level 递增直到与已有标签水平错开
         lw = 26
         level = 0
@@ -196,7 +207,7 @@ def render_svg(months, closes, events, name):
         ly = min(208 + 14 * level, 258)
         cx = max(min((x0 + x1) / 2, 828), 72)
         parts.append(f'<text x="{cx:.1f}" y="{ly:.1f}" text-anchor="middle" font-size="10" '
-                     f'fill="#b91c1c" font-weight="bold">{fmt_pct(ev["dd"])}</text>')
+                     f'fill="#b91c1c" font-weight="bold">{fmt_pct(ev["dd_ext"])}</text>')
     # 价格线
     pts = " ".join(f"{X(i):.1f},{Y(c):.1f}" for i, c in enumerate(closes))
     parts.append(f'<polyline points="{pts}" fill="none" stroke="#1a56db" stroke-width="1.5"/>')
@@ -217,7 +228,7 @@ def render_svg(months, closes, events, name):
 def render_table(events):
     rows = []
     for ev in events:
-        dd_cell = f"<td style='color:#b91c1c;font-weight:bold'>{fmt_pct(ev['dd'])}</td>"
+        dd_cell = f"<td style='color:#b91c1c;font-weight:bold'>{fmt_pct(ev['dd_ext'])}</td>"
         if ev["recover"]:
             gap = months_between(ev["trough"], ev["recover"])
             rec_cell = f"<td>{ev['recover']}（{gap}个月）</td>"
@@ -226,10 +237,10 @@ def render_table(events):
         else:
             rec_cell = "<td><b style=\"color:#b91c1c\">至今未收复</b></td>"
         rows.append(
-            f"<tr><td>{ev['peak']}</td><td>{ev['pv']:.0f}</td><td>{ev['trough']}</td>"
-            f"<td>{ev['tv']:.0f}</td>{dd_cell}<td>{ev['dur']}</td>{rec_cell}"
+            f"<tr><td>{ev['peak']}</td><td>{ev['pv_hi']:.0f}</td><td>{ev['trough']}</td>"
+            f"<td>{ev['tv_lo']:.0f}</td>{dd_cell}<td>{ev['dur']}</td>{rec_cell}"
             f"<td>{fmt_pct(ev['r12'])}</td><td>{fmt_pct(ev['r24'])}</td><td>{fmt_pct(ev['rall'])}</td></tr>")
-    return ("<table><thead><tr><th>顶部</th><th>顶点位</th><th>底部</th><th>底点位</th><th>最大跌幅</th>"
+    return ("<table><thead><tr><th>顶部</th><th>顶点位(盘中高)</th><th>底部</th><th>底点位(盘中低)</th><th>最大跌幅(极值)</th>"
             "<th>下跌历时(月)</th><th>收复前高</th><th>底后12月最大反弹</th><th>底后24月最大反弹</th>"
             "<th>历史最大反弹</th></tr></thead><tbody>" + "".join(rows) + "</tbody></table>")
 
@@ -255,20 +266,25 @@ def main():
             print(f"{name}: 腾讯月线获取失败（{e.__class__.__name__}），改用同花顺回退源")
             source = "同花顺"
             ser = fetch_monthly_ths(sym, END)
-        data[sym] = (name, [m for m, _ in ser], [c for _, c in ser])
+        data[sym] = (name,
+                     [m for m, _, _, _ in ser],
+                     [c for _, c, _, _ in ser],
+                     [h for _, _, h, _ in ser],
+                     [l for _, _, _, l in ser])
         print(f"{name}: {ser[0][0]} ~ {ser[-1][0]} 共 {len(ser)} 根月线，末值 {ser[-1][1]:.0f}")
 
     results, all_events = {}, []
-    for sym, (name, months, closes) in data.items():
-        events = analyze(months, closes)
+    for sym, (name, months, closes, highs, lows) in data.items():
+        events = analyze(months, closes, highs, lows)
         results[sym] = (name, months, closes, events)
         for ev in events:
             all_events.append((sym, name, ev))
-        print(f"  {name}: {len(events)} 轮 ≥30% 回撤")
+        print(f"  {name}: {len(events)} 轮 ≥30% 回撤（收盘口径检出）")
         for ev in events:
             rec = ev["recover"] or ("进行中" if ev["ongoing"] else "未收复")
             print(f"    {ev['peak']}({ev['pv']:.0f}) → {ev['trough']}({ev['tv']:.0f}) "
-                  f"{fmt_pct(ev['dd'])} {ev['dur']}月 收复:{rec}")
+                  f"极值 {ev['pv_hi']:.0f}→{ev['tv_lo']:.0f} {fmt_pct(ev['dd_ext'])} "
+                  f"{ev['dur']}月 收复:{rec}")
 
     further_list = sorted(e["further"] for _, _, e in all_events)
     med = further_list[len(further_list) // 2]
@@ -301,9 +317,12 @@ def main():
     def entry_row(sym_name):
         pass
 
-    note = (f'<p class="note">数据：{source}月线（收盘价口径，指数无复权），统计区间至 {END}'
-            f'（末月为进行中的月线，收盘价截至 {END}）；回撤事件按之字形算法拆分'
-            f'（反弹/回调 ≥20% 确认拐点），只保留跌幅 ≥30% 的事件。</p>')
+    note = (f'<p class="note">数据：{source}月线，统计区间至 {END}（末月为进行中的月线）；'
+            f'事件检测与磨底/收复/反弹统计按月收盘价；<b>顶点位/底点位/最大跌幅为盘中极值口径</b>'
+            f'（顶=顶部月±1月内最高价，底=顶部次月~底部次月最低价，进行中事件延伸至最新——'
+            f'收盘见底后次月常见盘中新低，如创业板 2024-01 收盘见底、2024-02-05 盘中 1522）；'
+            f'回撤事件按之字形算法拆分（反弹/回调 ≥20% 确认拐点），只保留收盘口径跌幅 ≥30% 的事件；'
+            f'{"同花顺回退源无盘中高低价，极值退化为收盘价。" if source == "同花顺" else ""}</p>')
 
     dist = (f'<div class="card"><b>分布解读：</b>{n_ev} 次事件中，跌破 -30% 后<b>中位数还要再跌约 '
             f'{abs(med) * 100:.0f}%</b>，但尾部极危险：<br>'
@@ -344,7 +363,7 @@ th{{background:#f3f4f6}}
 <p><b>4. 概率上真正稳的规律只有两条：</b>① 暴跌见底后的第一年，大概率有一波可观反弹（{len(first_year)} 轮已确认见底的事件全部成立）；② 创业板指历史 {len(gem)} 轮暴跌中已见底的 {len(gem_rec)} 轮最终全部收复前高（最长 {gem_max} 个月），但宽基主板指数没有这个保证。</p>
 </div>
 <div class="warn"><b>给杠杆爱好者的历史底线：</b>如果一定要用杠杆参与暴跌反弹，历史上"能活下来"的做法只有一个——分批、低杠杆（≤1.5 倍）、且只在<b>底部特征确认之后</b>（放量止跌、政策底+市场底双重确认）进场，而不是在下跌途中按 "-30%" 这个数字机械进场。用 "-30% 必反弹" 做逻辑上杠杆，等价于赌自己命好，遇不到 2008。</div>
-<p class="note">口径说明：均为月收盘价，与盘中极值口径略有差异（如上证 2007 盘中 6124 / 收盘 5955、创业板 2015 盘中 4037 / 收盘 3543）。本报告仅为历史统计复盘，不构成投资建议。</p>
+<p class="note">口径说明：表格顶/底点位与最大跌幅为盘中极值；磨底时长、收复时间、反弹幅度与 -30% 进场统计按月收盘价（如上证 2007 盘中 6124 / 收盘 5955、创业板 2015 盘中 4037 / 收盘 3543）。本报告仅为历史统计复盘，不构成投资建议。</p>
 </body></html>"""
 
     out = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -352,6 +371,24 @@ th{{background:#f3f4f6}}
     with open(out, "w", encoding="utf-8") as f:
         f.write(html)
     print(f"\n已写入 {out}（{len(html)} 字节）")
+
+    # 同步刷新 special.json 的 date/desc，让专题列表反映最新数据截止日
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    sp_path = os.path.join(root, "site", "data", "special.json")
+    try:
+        with open(sp_path, encoding="utf-8") as f:
+            sp = json.load(f)
+        for item in sp.get("reports", []):
+            if item.get("id") == "ashare-crash-review-20261105":
+                item["date"] = END
+                item["desc"] = (f"上证指数/深证成指/创业板指大回撤全景统计（数据至 {END}，"
+                                f"顶/底点位与跌幅为盘中极值口径）：跌幅、磨底时长、反弹幅度、"
+                                f"收复前高耗时，以及「-30% 后还要再跌多少」的杠杆复盘")
+        with open(sp_path, "w", encoding="utf-8") as f:
+            json.dump(sp, f, ensure_ascii=False, indent=2)
+        print(f"special.json 已更新 date/desc 至 {END}")
+    except Exception as exc:  # noqa: BLE001
+        print(f"special.json 更新失败（不影响页面）: {exc}")
 
 
 if __name__ == "__main__":
