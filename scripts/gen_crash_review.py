@@ -77,6 +77,42 @@ def fetch_monthly(symbol):
     return out
 
 
+def fetch_daily_window(symbol, start, end):
+    """腾讯日线 [(date, high, low)]，用于精修底部月内的先后顺序（月线分不清月内高低先后）。"""
+    url = ("https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?"
+           f"param={symbol},day,{start},{end},640,")
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Referer": "https://gu.qq.com/"})
+    data = json.loads(urllib.request.urlopen(req, timeout=20).read().decode("utf-8"))["data"][symbol]
+    rows = data.get("day") or data.get("qfqday") or []
+    return [(r[0][:10], float(r[3]), float(r[4])) for r in rows]
+
+
+def _post_low_high(symbol, months, highs, j, tv_lo, ongoing):
+    """精修：底部月的盘中最低点出现在哪一天、那之后到月底的盘中最高是多少。
+    返回 (post_low_high, ok)。月线粒度下底部月的高点可能发生在低点之前，
+    若不剔除会把低点前的高点误算成反弹（如创业板 2026-11：月内先冲 2627 再砸 2155）。"""
+    try:
+        y, m = int(months[j][:4]), int(months[j][5:7])
+        from datetime import date as _date, timedelta
+        first = _date(y, m, 1)
+        start = (first - timedelta(days=15)).isoformat()
+        if ongoing:
+            end = END
+        else:
+            ny, nm = (y + 1, 1) if m == 12 else (y, m + 1)
+            end = (_date(ny, nm, 1) - timedelta(days=1)).isoformat()
+        daily = fetch_daily_window(symbol, start, end)
+        if not daily:
+            return None, False
+        dl = min(daily, key=lambda x: x[2])
+        if abs(dl[2] - tv_lo) > tv_lo * 0.005:
+            return None, False   # 日线窗口没覆盖到最低点，退回月线口径
+        after = [h for d, h, _ in daily if d >= dl[0]]
+        return (max(after) if after else None), True
+    except Exception:
+        return None, False
+
+
 def zigzag(closes, rev=0.20):
     """20% 之字形拆分。返回 pivot 列表 [(idx, 'H'|'L', confirmed:bool)]（按时间序）"""
     n = len(closes)
@@ -116,49 +152,68 @@ def months_between(a, b):
     return (y2 - y1) * 12 + (m2 - m1)
 
 
-def analyze(months, closes, highs, lows):
+def analyze(symbol, months, closes, highs, lows):
+    """事件检测按月收盘（之字形 ≥30%）；底部一律取盘中最低点所在月（jl），
+    顶点位/底点位/跌幅/反弹/进场后再跌全部用盘中极值口径，保证整行数字自洽：
+    - 顶点位 = 顶部月±1 月内最高价
+    - 底部月 = 盘中最低价所在月（进行中事件窗口延伸到最新，见底后还会滚动更新）
+    - 最大反弹 = 期间盘中最高 / 盘中最低 - 1（从最低点起算，不是收盘到收盘）
+    - -30% 进场后再跌 = 盘中最低 / 进场月收盘 - 1（杠杆强平发生在盘中，用极值更诚实）
+    磨底时长(月)、收复前高(收盘价首次站回)为时间口径，与价格口径解耦。"""
     pivots = zigzag(closes)
     n = len(closes)
     events = []
     for k in range(len(pivots) - 1):
-        (i, ti, ci), (j, tj, cj) = pivots[k], pivots[k + 1]
+        (i, ti, ci), (j0, tj, cj) = pivots[k], pivots[k + 1]
         if not (ti == "H" and tj == "L"):
             continue
-        dd = closes[j] / closes[i] - 1
+        dd = closes[j0] / closes[i] - 1
         if dd > -0.30:
             continue
+        ongoing = not (ci and cj)
+        # 盘中极值窗口：顶=顶部月±1 月内最高；底=顶部次月~序列末（进行中）或底部月+1
+        pv_hi = max(highs[max(i - 1, 0):min(i + 2, j0 + 1)])
+        lo_end = (n if ongoing else min(j0 + 2, n))
+        lo_seg = lows[i + 1:lo_end]
+        j = i + 1 + lo_seg.index(min(lo_seg))   # 盘中最低点所在月 = 真正的底部月
+        pv_hi = max(pv_hi, max(highs[i + 1:j + 1]) if j > i else pv_hi)  # 顶部月与底部月之间的新高也归入顶部
         peak, trough = months[i], months[j]
-        # 盘中极值：顶=顶部月±1 月内的最高价，底=顶部次月~底部次月的最低价。
-        # 窗口向后多看一个月：收盘口径的"底部月"次月常见盘中新低（如创业板 2024-01 收盘见底、
-        # 2024-02-05 盘中 1522）；进行中的事件延伸到序列末尾。
-        pv_hi = max(highs[max(i - 1, 0):min(i + 2, j + 1)])
-        lo_end = (n if not (ci and cj) else min(j + 2, n))
-        tv_lo = min(lows[i + 1:lo_end])
+        tv_lo = lows[j]
         dd_ext = tv_lo / pv_hi - 1
-        # 收复前高：底部之后首个 close >= 顶部 close 的月份
+        # 收复前高：底部月之后首个 close >= 顶部月 close 的月份
         rec = None
         for t in range(j + 1, n):
             if closes[t] >= closes[i]:
                 rec = months[t]
                 break
-        # 底后 12/24 月最大反弹、历史最大反弹（含底部当月=0%）
-        r12 = max((closes[t] / closes[j] - 1 for t in range(j, min(j + 13, n))), default=0)
-        r24 = max((closes[t] / closes[j] - 1 for t in range(j, min(j + 25, n))), default=0)
-        rall = max((closes[t] / closes[j] - 1 for t in range(j, n)), default=0)
-        # -30% 进场点：顶部之后首个 close < 70% 顶部的月份
+        # 底后 12/24 月最大反弹、历史最大反弹：分子 = 盘中最高。
+        # 底部月用日线精修（低点日之后的月内高点），低点日之前的高点不计入；
+        # 日线精修失败时退回"次月起算"的保守月线口径。
+        post_high, ok = _post_low_high(symbol, months, highs, j, tv_lo, ongoing)
+        tail_months = highs[min(j + 1, n):]
+        jwin12, jwin24, jall = tail_months[:12], tail_months[:24], tail_months
+        pre = [post_high] if (ok and post_high) else []
+        h12 = pre + list(jwin12)
+        r12 = (max(h12) / tv_lo - 1) if h12 else 0.0
+        h24 = pre + list(jwin24)
+        r24 = (max(h24) / tv_lo - 1) if h24 else 0.0
+        hall = pre + list(jall)
+        rall = (max(hall) / tv_lo - 1) if hall else 0.0
+        # -30% 进场点：顶部之后首个 close < 70% 顶部的月份；之后到盘中低点的最大浮亏
         entry = None
         for t in range(i + 1, j + 1):
             if closes[t] < closes[i] * 0.7:
                 entry = t
                 break
-        further = closes[j] / closes[entry] - 1 if entry is not None else 0.0
+        further = tv_lo / closes[entry] - 1 if entry is not None else 0.0
         events.append({
-            "peak": peak, "pv": closes[i], "pv_hi": pv_hi, "trough": trough, "tv": closes[j],
-            "tv_lo": tv_lo, "dd": dd, "dd_ext": dd_ext, "dur": j - i, "recover": rec,
-            "ongoing": not (ci and cj),
+            "peak": peak, "pv": closes[i], "pv_hi": pv_hi, "trough": trough,
+            "tv": closes[j0], "tv_lo": tv_lo,
+            "dd": dd, "dd_ext": dd_ext, "dur": j - i, "recover": rec,
+            "ongoing": ongoing,
             "r12": r12, "r24": r24, "rall": rall,
             "entry": months[entry] if entry is not None else trough,
-            "entry_v": closes[entry] if entry is not None else closes[j],
+            "entry_v": closes[entry] if entry is not None else tv_lo,
             "further": further,
         })
     return events
@@ -275,7 +330,7 @@ def main():
 
     results, all_events = {}, []
     for sym, (name, months, closes, highs, lows) in data.items():
-        events = analyze(months, closes, highs, lows)
+        events = analyze(sym, months, closes, highs, lows)
         results[sym] = (name, months, closes, events)
         for ev in events:
             all_events.append((sym, name, ev))
@@ -290,10 +345,10 @@ def main():
     med = further_list[len(further_list) // 2]
     tail = [e for _, _, e in all_events if e["further"] <= -0.30]
     n_ev = len(all_events)
-    print(f"\n合计 {n_ev} 次事件；-30% 进场后中位数再跌 {fmt_pct(med)}；再跌≥30% 的 {len(tail)} 次")
+    print(f"\n合计 {n_ev} 次事件；-30% 进场后中位数最大浮亏 {fmt_pct(med)}；浮亏≥30% 的 {len(tail)} 次")
     tail_named = [(name, e) for _, name, e in all_events if e["further"] <= -0.30]
     for name, e in sorted(tail_named, key=lambda x: x[1]["further"]):
-        print(f"    尾部: {name} {e['peak']} 之后又跌 {fmt_pct(e['further'])}")
+        print(f"    尾部: {name} {e['peak']} 之后最深浮亏 {fmt_pct(e['further'])}")
 
     # 统计收复口径（结论段用）
     gem = [e for sym, name, e in all_events if sym == "sz399006"]
@@ -303,9 +358,13 @@ def main():
     r12_all = sorted(e["r12"] for _, _, e in all_events)
     med_r12 = r12_all[len(r12_all) // 2]
     best_r12 = max(r12_all)
+    gap_all = [months_between(e["trough"], e["recover"]) for _, _, e in all_events if e["recover"]]
+    max_gap = max(gap_all) if gap_all else 0
+    n_further40 = len([e for _, _, e in all_events if e["further"] <= -0.40])
+    min_further = min(further_list)
     print(f"创业板 {len(gem)} 轮，已收复 {len(gem_rec)} 轮（最长 {gem_max} 个月）；"
-          f"底后12月反弹中位数 {fmt_pct(med_r12)}，最强 {fmt_pct(best_r12)}；"
-          f"12月内有反弹的事件 {len(first_year)}/{n_ev}")
+          f"底后12月最大反弹中位数 {fmt_pct(med_r12)}，最强 {fmt_pct(best_r12)}；"
+          f"12月内有反弹的事件 {len(first_year)}/{n_ev}；收复最长 {max_gap} 个月")
 
     # ---- 组装 HTML ----
     blocks, h3s = [], []
@@ -351,19 +410,19 @@ th{{background:#f3f4f6}}
 {h3s[1]}{blocks[1]}
 {h3s[2]}{blocks[2]}
 <h2>二、关键问题：跌到 -30% 时进场（上杠杆），后面还要跌多少？</h2>
-<p>把每轮大暴跌「第一次收盘跌破顶部 70%」当作进场点，看之后到最终底部还要再跌多少：</p>
+<p>把每轮大暴跌「第一次收盘跌破顶部 70%」当作进场点，看之后到盘中最低点的<b>最大浮亏</b>（杠杆强平发生在盘中，按极值口径更诚实）：</p>
 {render_entry_table(all_events)}
 {dist}
 <h2>三、结论</h2>
 <div class="card">
-<p><b>1. 「暴跌必反弹」——对，但反弹≠收复前高。</b>历史上每次 ≥30% 的暴跌，见底后 12 个月内确实都出现过显著反弹（中位数约 {abs(med_r12) * 100:.0f}–{abs(med_r12) * 100 + 10:.0f}%，最强 {fmt_pct(best_r12)}）。
-但<b>收复前高的时间从 1 个月到 129 个月不等</b>：上证 2007 年 6124（收盘 5955）<b>19 年未收复</b>；上证 2015 年收盘峰 4612 至今未收复；深成指 2007 年峰至今未收复、2015 年峰用了近 11 年。</p>
-<p><b>2. 「国家一定会救」——救市历史上多次发生（2008 四万亿、2015 国家队、2024 汇金增持），救的是「不发生系统性风险」，不是「让你的持仓回本」。</b>2008 年救市之后指数照样从 3473 一路跌到 1729；救市只能缩短磨底时间，改变不了跌幅本身。</p>
-<p><b>3. 杠杆的历史答案：在 -30% 处上 2 倍杠杆，2008 年那轮会精确归零。</b>两融维持担保比例约 130%，2 倍杠杆大约只承受得起指数再跌 30%；而历史上 -30% 之后再跌 40–56% 的案例有 {len([e for _, _, e in all_events if e['further'] <= -0.40])} 次。1.5 倍杠杆只承受得起再跌约 20%，同样多次被击穿。<b>暴跌抄底赚钱的前提是"见底后"才上杠杆——而底部只有事后才知道，提前上杠杆会在黎明前被强平。</b></p>
+<p><b>1. 「暴跌必反弹」——对，但反弹≠收复前高。</b>历史上每次 ≥30% 的暴跌，见底后 12 个月内都出现过显著反弹（盘中口径中位数约 {med_r12 * 100:.0f}%，最强 {fmt_pct(best_r12)}）。
+但<b>收复前高的时间从 1 个月到 {max_gap} 个月不等</b>：上证 2007 年 6124（收盘 5955）<b>19 年未收复</b>；上证 2015 年收盘峰 4612 至今未收复；深成指 2007 年峰至今未收复、2015 年峰用了近 11 年。</p>
+<p><b>2. 「国家一定会救」——救市历史上多次发生（2008 四万亿、2015 国家队、2024 汇金增持），救的是「不发生系统性风险」，不是「让你的持仓回本」。</b>2008 年救市之后指数照样从 3473 一路跌到盘中 1665；救市只能缩短磨底时间，改变不了跌幅本身。</p>
+<p><b>3. 杠杆的历史答案：在 -30% 处上 2 倍杠杆，2008 年那轮会精确归零。</b>两融维持担保比例约 130%，2 倍杠杆大约只承受得起指数再跌 30%；而历史上 -30% 进场后最大浮亏 ≥40% 的案例有 {n_further40} 次（最深 {fmt_pct(min_further)}）。1.5 倍杠杆只承受得起再跌约 20%，同样多次被击穿。<b>暴跌抄底赚钱的前提是"见底后"才上杠杆——而底部只有事后才知道，提前上杠杆会在黎明前被强平。</b></p>
 <p><b>4. 概率上真正稳的规律只有两条：</b>① 暴跌见底后的第一年，大概率有一波可观反弹（{len(first_year)} 轮已确认见底的事件全部成立）；② 创业板指历史 {len(gem)} 轮暴跌中已见底的 {len(gem_rec)} 轮最终全部收复前高（最长 {gem_max} 个月），但宽基主板指数没有这个保证。</p>
 </div>
 <div class="warn"><b>给杠杆爱好者的历史底线：</b>如果一定要用杠杆参与暴跌反弹，历史上"能活下来"的做法只有一个——分批、低杠杆（≤1.5 倍）、且只在<b>底部特征确认之后</b>（放量止跌、政策底+市场底双重确认）进场，而不是在下跌途中按 "-30%" 这个数字机械进场。用 "-30% 必反弹" 做逻辑上杠杆，等价于赌自己命好，遇不到 2008。</div>
-<p class="note">口径说明：表格顶/底点位与最大跌幅为盘中极值；磨底时长、收复时间、反弹幅度与 -30% 进场统计按月收盘价（如上证 2007 盘中 6124 / 收盘 5955、创业板 2015 盘中 4037 / 收盘 3543）。本报告仅为历史统计复盘，不构成投资建议。</p>
+<p class="note">口径说明：顶部/底部取盘中极值所在月份；顶点位、底点位、最大跌幅、底后反弹、-30% 进场后的最大浮亏均为盘中极值口径（从最低点起算，如创业板 2026-11 盘中 2155 到反弹高点）；收复前高按月收盘价首次站回；事件检测按月收盘之字形（反弹/回调 ≥20% 确认拐点，跌幅 ≥30%）。进行中事件随每次数据刷新滚动更新。本报告仅为历史统计复盘，不构成投资建议。</p>
 </body></html>"""
 
     out = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
