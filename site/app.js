@@ -25,7 +25,6 @@
   const $search = document.getElementById("search");
   const $rating = document.getElementById("ratingFilter");
   const $date = document.getElementById("dateFilter");
-  const $subtitle = document.getElementById("subtitle");
   const $summaryEntry = document.getElementById("summaryEntry");
   const $featuredEntry = document.getElementById("featuredEntry");
 
@@ -570,17 +569,13 @@
     }
 
     const fLabel = (FEATURED.find(function (f) { return f.ticker === ticker; }) || {}).label || "";
-    html += '<div class="report-header">' +
-      '<div class="rh-line1"><h2>' + esc(fLabel) + "</h2>" +
-      '<span class="rh-name">' + esc(r.ticker) + " · " + esc(r.name || "") + "</span>" +
-      '<span class="badge ' + ratingClass(r.rating) + '" style="font-size:14px;">' + esc(r.rating || "未评级") + "</span></div>" +
-      '<div class="rh-meta">' +
+    html += '<div class="meta-line">' +
+      '<span class="mono">' + esc(r.ticker) + "</span>" +
+      (r.name ? "<span>" + esc(r.name) + "</span>" : "") +
+      '<span class="badge ' + ratingClass(r.rating) + '">' + esc(r.rating || "未评级") + "</span>" +
       "<span>分析日期 <b>" + esc(r.date || "—") + "</b></span>" +
       (r.target ? "<span>目标价 <b>" + esc(r.target) + "</b></span>" : "") +
       (r.horizon ? "<span>期限 <b>" + esc(r.horizon) + "</b></span>" : "") +
-      "<span>生成时间 <b>" + esc(r.generated || r.stamp) + "</b></span>" +
-      "</div>" +
-      (r.summary ? '<div class="report-summary">' + esc(r.summary) + "</div>" : "") +
       "</div>";
     html += '<div class="content no-tabs" id="content"><div class="loading">组合决策加载中…</div></div>';
     html += "</div>";
@@ -776,12 +771,6 @@
     $list.querySelectorAll(".tree-report.active").forEach(function (el) { el.classList.remove("active"); });
     $docsList.querySelectorAll(".tree-report.active").forEach(function (el) { el.classList.remove("active"); });
     $main.innerHTML =
-      '<div class="report-header">' +
-      '<div class="rh-line1"><span class="badge k-special" style="font-size:13px;">' + esc(sp.kind || "专题") + "</span>" +
-      '<h2 style="font-family:inherit;">' + esc(sp.title) + "</h2></div>" +
-      '<div class="rh-meta"><span>日期 <b>' + esc(sp.date || "—") + "</b></span></div>" +
-      (sp.desc ? '<div class="report-summary">' + esc(sp.desc) + "</div>" : "") +
-      "</div>" +
       '<div class="special-frame"><iframe src="' + esc(sp.file) + '" title="' + esc(sp.title) + '" loading="lazy"></iframe></div>';
     const spFrame = $main.querySelector(".special-frame iframe");
     if (spFrame) {
@@ -975,13 +964,11 @@
     renderDocs();
     $list.querySelectorAll(".tree-report.active").forEach(function (el) { el.classList.remove("active"); });
     $main.innerHTML =
-      '<div class="report-header">' +
-      '<div class="rh-line1"><span class="badge ' + kindClass(doc.kind) + '" style="font-size:13px;">' + esc(doc.kind) + "</span>" +
-      '<h2 style="font-family:inherit;">' + esc(doc.title) + "</h2></div>" +
-      '<div class="rh-meta">' +
-      "<span>日期 <b>" + esc(doc.date || "—") + "</b></span>" +
+      '<div class="meta-line">' +
+      '<span class="badge ' + kindClass(doc.kind) + '">' + esc(doc.kind) + "</span>" +
       (doc.url ? '<span>原文 <a href="' + esc(doc.url) + '" target="_blank" rel="noopener">腾讯文档 ↗</a></span>' : "") +
-      "</div></div>" +
+      "<span>日期 <b>" + esc(doc.date || "—") + "</b></span>" +
+      "</div>" +
       '<div class="content no-tabs" id="content"><div class="loading">加载中…</div></div>';
     loadMdRaw(doc.path);
   }
@@ -1100,17 +1087,13 @@
 
   function renderDetail(r) {
     const cls = ratingClass(r.rating);
-    let html = '<div class="report-header">' +
-      '<div class="rh-line1"><h2>' + esc(r.ticker) + "</h2>" +
-      '<span class="rh-name">' + esc(r.name || "") + "</span>" +
-      '<span class="badge ' + cls + '" style="font-size:14px;">' + esc(r.rating || "未评级") + "</span></div>" +
-      '<div class="rh-meta">' +
+    let html = '<div class="meta-line">' +
+      '<span class="badge ' + cls + '">' + esc(r.rating || "未评级") + "</span>" +
+      '<span class="mono">' + esc(r.ticker) + "</span>" +
+      (r.name ? "<span>" + esc(r.name) + "</span>" : "") +
       "<span>分析日期 <b>" + esc(r.date || "—") + "</b></span>" +
       (r.target ? "<span>目标价 <b>" + esc(r.target) + "</b></span>" : "") +
       (r.horizon ? "<span>期限 <b>" + esc(r.horizon) + "</b></span>" : "") +
-      "<span>生成时间 <b>" + esc(r.generated || r.stamp) + "</b></span>" +
-      "</div>" +
-      (r.summary ? '<div class="report-summary">' + esc(r.summary) + "</div>" : "") +
       "</div>";
 
     const tabs = [];
@@ -1426,7 +1409,6 @@
       REPORTS = data.reports || [];
       BRIEF = data.brief || null;
       STRATEGY = data.strategy || [];
-      $subtitle.textContent = "共 " + data.count + " 份报告 · 数据更新于 " + (data.generatedAt || "—").replace("T", " ");
       populateDateOptions();
       renderTree();
       applyHash(); // 按当前 hash 渲染（默认总结页，支持带状态的书签/回退）
@@ -1470,7 +1452,6 @@
     })
     .catch(function (err) {
       if (REPORTS.length) { renderDocs(); return; } // tdocs 失败但主报告正常
-      $subtitle.textContent = "数据加载失败";
       $main.innerHTML = '<div class="placeholder"><div class="placeholder-icon">⚠️</div><p>reports.json 加载失败，请先运行 sync.py 同步数据</p></div>';
     });
 })();
