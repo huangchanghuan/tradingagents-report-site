@@ -499,6 +499,28 @@ def copy_report(dirpath: Path, out_dir: Path) -> int:
     return n
 
 
+def bump_asset_version() -> None:
+    """把 site/index.html 里 style.css / app.js 引用的 ?v= 版本号刷新为当前时间戳。
+
+    备站静态服务不带 Cache-Control，浏览器会启发式缓存旧资源；带版本号的
+    URL 让每次发布后浏览器强制拉新文件，避免新旧版本错配。占位符 __BUILD__
+    保证未跑过本函数时 URL 仍是合法常量。失败不影响主流程。
+    """
+    index = SITE / "index.html"
+    if not index.exists():
+        return
+    try:
+        stamp = datetime.now().strftime("%Y%m%d%H%M")
+        html = index.read_text(encoding="utf-8")
+        new = re.sub(r'(style\.css\?v=)[^"\']+', r"\g<1>" + stamp, html)
+        new = re.sub(r'(app\.js\?v=)[^"\']+', r"\g<1>" + stamp, new)
+        if new != html:
+            index.write_text(new, encoding="utf-8")
+            print(f"[version] index.html 资源版本号已刷新 -> {stamp}")
+    except Exception as exc:  # noqa: BLE001
+        print(f"[version] 版本号刷新跳过: {exc}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="增量同步 TradingAgents 报告到静态网站")
     ap.add_argument("--full", action="store_true", help="全量重建")
@@ -661,6 +683,7 @@ def main() -> int:
                    ensure_ascii=False, indent=1),
         encoding="utf-8")
     MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+    bump_asset_version()
 
     print(f"\n完成: 新同步 {copied}, 跳过(无变化) {skipped}, 归档 {removed}, 共 {len(entries)} 份报告")
     print(f"数据文件: {INDEX_JSON}")
