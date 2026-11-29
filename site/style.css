@@ -665,7 +665,9 @@ body.dark .ev-line .ev-label { background: rgba(20,24,34,.75); }
   overflow-y: auto;
   border-left: 1px solid var(--border);
   padding: 2px 4px 10px 16px;
+  scrollbar-width: none;   /* 目录栏不显示滚动条（滚轮仍可滚），与参考站一致 */
 }
+.toc-rail::-webkit-scrollbar { display: none; }
 .toc-title {
   font-size: 14px;
   font-weight: 600;

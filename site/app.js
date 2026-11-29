@@ -637,8 +637,10 @@
     const alive = document.contains(first) || (first.ownerDocument && first.ownerDocument.contains(first));
     if (!alive) { tocState = null; return; }
     let act = tocState.items[0];
+    // iframe 条目：iframe 已自适应高度（内部不滚动），页面坐标 = iframe顶 + 元素在iframe内坐标
+    const off = tocState.iframe ? tocState.iframe.getBoundingClientRect().top : 0;
     tocState.items.forEach(function (it) {
-      try { if (it.el && it.el.getBoundingClientRect().top <= 90) act = it; } catch (e) { }
+      try { if (it.el && it.el.getBoundingClientRect().top + off <= 90) act = it; } catch (e) { }
     });
     tocState.items.forEach(function (it) { it.a.classList.toggle("active", it === act); });
   }
@@ -755,7 +757,27 @@
       const fresh = scanIframeHeadings(d2);
       if (fresh.length < 2) { built.rail.style.display = "none"; return; }   // 重载后变短了
       bindTocItems(built, fresh);
-      tocState = { items: built.items };
+      tocState = { items: built.items, iframe: iframe };
+      // 自适应高度：iframe 撑到内容实际高度，内部不再滚动，文章随主滚动条滚动
+      const fit = function () {
+        try {
+          if (!document.contains(iframe)) {
+            if (ro) ro.disconnect();
+            window.removeEventListener("resize", fit);
+            return;
+          }
+          const d3 = iframe.contentDocument;
+          if (!d3 || !d3.body) return;
+          const h = Math.max(d3.body.scrollHeight, d3.documentElement.scrollHeight);
+          if (h > 0) iframe.style.height = h + "px";
+        } catch (e) { }
+      };
+      let ro = null;
+      try { ro = new ResizeObserver(fit); ro.observe(d2.body); } catch (e) { }
+      window.addEventListener("resize", fit);
+      d2.defaultView.addEventListener("resize", fit);
+      d2.defaultView.addEventListener("load", fit);
+      fit();
       try { d2.defaultView.addEventListener("scroll", refreshTocActive, { passive: true }); } catch (e) { }
       refreshTocActive();
     };
