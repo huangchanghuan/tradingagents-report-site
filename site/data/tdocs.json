@@ -1,7 +1,23 @@
 {
- "generatedAt": "2026-11-28T16:19:11",
- "count": 45,
+ "generatedAt": "2026-11-30T16:34:27",
+ "count": 47,
  "docs": [
+  {
+   "id": "local-20261130-162606-2f5613",
+   "title": "stock-pool-scan技术分析报告 2026-11-30 16:25:11 claude",
+   "url": "",
+   "kind": "股票池扫描",
+   "date": "2026-11-30",
+   "path": "tdocs/local-20261130-162606-2f5613.md"
+  },
+  {
+   "id": "local-20261130-163427-85b1cf",
+   "title": "ETF技术分析报告 2026-11-30 16:34:25 小普-claude",
+   "url": "",
+   "kind": "ETF 技术分析",
+   "date": "2026-11-30",
+   "path": "tdocs/local-20261130-163427-85b1cf.md"
+  },
   {
    "id": "local-20261128-161225-ee50d8",
    "title": "stock-pool-scan技术分析报告 2026-11-28 16:12:12 claude",
