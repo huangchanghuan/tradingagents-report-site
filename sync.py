@@ -659,9 +659,11 @@ def main() -> int:
     # 每日刷新的专题页（best-effort：脚本失败/超时都不影响报告同步主流程）
     #   1. 大暴跌历史复盘（极值口径，随最新月线/日线自动更新底点位与进行中事件）
     #   2. 国家队份额监控数据（上交所官方份额接口增量）
+    #   3. 国家队行为规律复盘页（读 nt_shares.json + 510300 日线整页重算）
     for label, script, timeout_s in [
         ("复盘页", ROOT / "scripts" / "gen_crash_review.py", 600),
         ("国家队", ROOT / "scripts" / "sync_nt_shares.py", 420),
+        ("国家队复盘", ROOT / "scripts" / "gen_nt_review.py", 300),
     ]:
         if script.exists():
             try:

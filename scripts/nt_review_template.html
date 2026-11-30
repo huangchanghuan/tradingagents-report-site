@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>国家队（汇金）宽基ETF行为规律 — 510300 历史数据复盘</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;background:#f7f8fa;color:#1f2937;}
+  .wrap{max-width:1080px;margin:0 auto;padding:24px 20px 60px;}
+  h1{font-size:22px;margin:8px 0 4px;}
+  h2{font-size:17px;margin:28px 0 10px;border-left:4px solid #185FA5;padding-left:10px;}
+  .sub{color:#6b7280;font-size:13px;margin-bottom:16px;}
+  .cards{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0;}
+  .card{flex:1 1 220px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px 16px;}
+  .card .k{font-size:13px;color:#6b7280;}
+  .card .v{font-size:20px;font-weight:600;margin-top:4px;}
+  .red{color:#c0392b;} .green{color:#1a7f4b;} .blue{color:#185FA5;}
+  .panel{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin:10px 0;}
+  table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border-radius:8px;overflow:hidden;}
+  th{background:#eef2f7;text-align:left;padding:8px 10px;font-weight:500;color:#374151;}
+  td{padding:7px 10px;border-top:1px solid #f0f1f3;vertical-align:top;}
+  .tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;}
+  .tag.buy{background:#eaf3de;color:#3B6D11;} .tag.sell{background:#FCEBEB;color:#A32D2D;} .tag.policy{background:#FAEEDA;color:#854F0B;}
+  ol{line-height:1.9;font-size:14px;} li{margin-bottom:6px;}
+  .foot{color:#9ca3af;font-size:12px;line-height:1.7;margin-top:24px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>国家队（汇金）宽基ETF行为规律 — 510300 历史数据复盘</h1>
+<div class="sub">__SUB__</div>
+
+  <div class="cards">
+  <div class="card"><div class="k">规律① 低位承接</div><div class="v blue">份额激增 · 窗口末分位 ≤54%</div></div>
+  <div class="card"><div class="k">规律② 高位退出</div><div class="v red">天量赎回 · 窗口末分位 ≥90%</div></div>
+  <div class="card"><div class="k">规律③ 持续时间</div><div class="v">承接 1~4 个月 · 赎回亦 1~5 个月</div></div>
+  <div class="card"><div class="k">规律④ 承接≠拉升</div><div class="v">托底稳斜率，非趋势反转确认</div></div>
+</div>
+
+<h2>一、全景时间轴：价格 × 成交量 × 国家队窗口</h2>
+<div class="panel"><div id="chart1" style="width:100%;height:460px;"></div></div>
+<p style="font-size:13px;color:#4b5563;line-height:1.8;">
+绿色底=国家队净申购/承接窗口，红色底=净赎回/退出窗口，黄色底=政策托底（含混合行为）。核心读法：<b>所有红色窗口都出现在价格250日分位的高位，所有绿色窗口都出现在低位</b>——不是"波段"这么简单，而是类平准基金的逆周期规则。</p>
+
+<h2>二、份额曲线：国家队的"指纹"</h2>
+<div class="panel"><div id="chart2" style="width:100%;height:360px;"></div></div>
+<p style="font-size:13px;color:#4b5563;line-height:1.8;">__CHART2_NOTE__</p>
+
+<h2>三、事件窗口量化特征与前瞻收益</h2>
+<div class="panel"><div id="chart3" style="width:100%;height:340px;"></div></div>
+<div style="overflow-x:auto;">
+<table id="tbl">
+<thead><tr><th>窗口</th><th>类型</th><th>量能倍数<br><span style="font-weight:400;font-size:11px;color:#9ca3af">窗口日均量/前60日均量</span></th><th>窗口价格变化</th><th>250日分位<br><span style="font-weight:400;font-size:11px;color:#9ca3af">窗口末</span></th><th>份额变化</th><th>T+20</th><th>T+60</th><th>T+120</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+<p style="font-size:12px;color:#9ca3af;">__TBL_FOOT__</p>
+
+<h2>四、规律总结</h2>
+<ol>
+<li><b>位置决定方向，量能决定力度。</b>8 个窗口呈现出干净的分离：国家队净申购窗口（2015-07、2023-10、2024-01~02、2025-04、2026-09~11）全部始于急跌或恐慌之后的低位、窗口末的 250 日价格分位不超过 54%；净赎回窗口（2026-01~02、2026-05~06）窗口末分位均在 90% 以上，2024-10 政策行情高位同样出现天量（分位触顶=创出前高）。承接/赎回窗口的日均量能普遍是前 60 日均量的 1.3~3.6 倍。这与你图上的 Wyckoff 语义完全同构：底部放量=SC/承接，顶部天量=派发/UTAD。</li>
+<li><b>买在恐慌后，卖在亢奋中——但不择时到极端。</b>公告型承接（2023-10-23、2024-02-06、2025-04-07、2026-04）均出现在急跌或恐慌抛售之后而非最低点，买完市场往往继续磨底（2024-01 买完 2 月才见底；2026-09 买完 11 月初才见 3.952）；高位赎回同样分批持续 1~5 个月，而非一次性清仓。评论区"人家跑的可不快"是对的——持有跨度以季度计。</li>
+<li><b>份额是比量能更硬的证据。</b>K线放量只能证明"有大资金在换手"（买卖主体不可见）；ETF 份额净申赎才能锁定配置型资金方向。2026-01 的关键实锤是：510300 总份额 448 亿份已低于汇金系 2025 年末持有的 735 亿份——不用等年报就能倒推汇金大幅赎回。</li>
+<li><b>机制化而非情绪化：类平准基金规则。</b>"低位接、高位撤、再跌再接"已写进政策文本（2026-11-05 国务院金融工作报告、2026-11-27 国常会"类平准基金"）。因此这套规律未来大概率延续，但要接受两个约束：一是承接只托底不拉升（2026 年净申购超 2024 年 924 前全年，指数仍跌约 9.5%）；二是买方结构在变（沪深300 占比 67%→45%，创业板+科创50 升至约 32%），且险资/回购等长期资金混杂在申购队列里，不能把每笔净申购都记到汇金头上。</li>
+<li><b>对使用者的含义。</b>底部放量+份额激增（如 2026-09~11）提示"下行风险被承接"，但趋势反转需等价格自己确认（如 11-27 收复 4.00 的 AR 候选）；高位天量+份额骤降（如 2026-01）是减仓信号——国家队在公开市场做反向操作时，跟风盘的对手盘就是它。</li>
+<li>__LATEST_LI__</li>
+</ol>
+
+<h2>五、数据边界与来源</h2>
+<ul style="font-size:13px;line-height:1.8;color:#4b5563;">
+<li>价格/成交量：腾讯财经 fqkline 日线（前复权），量单位为手（1手=100份），2015-01-05 起。</li>
+<li>份额：上交所官方 ETF 规模接口按日归档（本报告按每月首个交易日采样 + 关键事件日补点；早年存档缺失的月份自动跳过）；季度节点数字来自基金定期报告（华泰柏瑞沪深300ETF 季报/年报），与 Wind 统计口径一致。</li>
+<li>事件窗口：汇金/证金公开公告（2015-07、2023-10-23、2024-02-06、2025-04-07、2026-04-07）、基金定期报告（2026-01~02、2026-05~06 赎回）、媒体与机构测算（财联社 2026-11-27：9 只核心宽基净申购 6759.6 亿元；摩根士丹利估算 2026-01~02 卖出约 800 亿美元，为第三方估算非官方披露）。</li>
+<li>局限：月频份额采样无法精确到日；"国家队"主体（汇金投资/汇金资管/诚通/国新等）的确切申赎比例要等定期报告；前瞻收益样本仅 8 个窗口，不构成统计显著性。</li>
+</ul>
+
+<div class="foot">免责声明：以上内容基于公开数据和量化分析，仅供参考，不构成投资建议。市场有风险，投资需谨慎。任何投资决策应结合个人风险承受能力、资金状况和投资目标独立判断，必要时咨询持牌专业机构。过往表现不预示未来收益。</div>
+</div>
+
+<script>
+const DATA = __DATA__;
+
+(function () {
+  // ---------- 表格 ----------
+  var tb = document.querySelector('#tbl tbody');
+  DATA.events.forEach(function (e) {
+    var tr = document.createElement('tr');
+    var cls = e.type === 'buy' ? 'buy' : (e.type === 'sell' ? 'sell' : 'policy');
+    var typeName = e.type === 'buy' ? '净申购/承接' : (e.type === 'sell' ? '净赎回/退出' : '政策+护盘');
+    function fmt(v, unit, invert) {
+      if (v === null || v === undefined) return '—';
+      var color = v > 0 ? 'red' : 'green';
+      if (invert) color = v > 0 ? 'red' : 'green';
+      return '<span class="' + color + '">' + v + unit + '</span>';
+    }
+    tr.innerHTML = '<td><b>' + e.label + '</b><br><span style="font-size:11px;color:#9ca3af">' + e.start + ' ~ ' + e.end + '</span></td>'
+      + '<td><span class="tag ' + cls + '">' + typeName + '</span></td>'
+      + '<td>' + (e.vol_ratio === null ? '—' : e.vol_ratio + '×') + '</td>'
+      + '<td>' + fmt(e.chg_pct, '%') + '</td>'
+      + '<td>' + (e.pos_pct === null ? '—' : e.pos_pct + '%') + '</td>'
+      + '<td>' + (e.share_chg === null ? e.share_note : '<span class="' + (e.share_chg > 0 ? 'red' : 'green') + '">' + (e.share_chg > 0 ? '+' : '') + e.share_chg + '亿份</span>') + '</td>'
+      + '<td>' + fmt(e.fwd.T20, '%') + '</td>'
+      + '<td>' + fmt(e.fwd.T60, '%') + '</td>'
+      + '<td>' + fmt(e.fwd.T120, '%') + '</td>';
+    tb.appendChild(tr);
+  });
+
+  // ---------- 图1：价格×成交量×窗口 ----------
+  var areas = DATA.events.map(function (e) {
+    return [
+      { xAxis: e.start, itemStyle: { color: e.type === 'buy' ? 'rgba(27,122,75,0.10)' : (e.type === 'sell' ? 'rgba(196,60,45,0.12)' : 'rgba(180,120,20,0.10)') } },
+      { xAxis: e.end }
+    ];
+  });
+  var marks = [];
+  echarts.init(document.getElementById('chart1')).setOption({
+    tooltip: { trigger: 'axis' },
+    legend: { data: ['收盘价(前复权)', '成交量'] },
+    dataZoom: [{ type: 'inside' }, { type: 'slider', height: 20, bottom: 8 }],
+    grid: [{ left: 60, right: 60, top: 40, height: 280 }, { left: 60, right: 60, top: 340, height: 60 }],
+    xAxis: [
+      { type: 'category', data: DATA.dates, gridIndex: 0, axisLabel: { show: false }, axisTick: { show: false } },
+      { type: 'category', data: DATA.dates, gridIndex: 1, axisLabel: { show: false }, axisTick: { show: false } }
+    ],
+    yAxis: [
+      { type: 'value', gridIndex: 0, scale: true, name: '元' },
+      { type: 'value', gridIndex: 1, name: '量(手)', axisLabel: { formatter: function (v) { return (v / 1e8) + '亿'; } } }
+    ],
+    series: [
+      { name: '收盘价(前复权)', type: 'line', xAxisIndex: 0, yAxisIndex: 0, data: DATA.closes,
+        showSymbol: false, lineStyle: { width: 1.2, color: '#185FA5' }, itemStyle: { color: '#185FA5' },
+        markArea: { silent: true, data: areas },
+        markPoint: { symbolSize: 52, label: { fontSize: 10, formatter: '{b}' },
+          data: DATA.marks.map(function (m) { return { name: m.name, coord: m.coord, value: m.name }; }) } },
+      { name: '成交量', type: 'bar', xAxisIndex: 1, yAxisIndex: 1, data: DATA.vols, itemStyle: { color: '#B4B2A9' } }
+    ]
+  });
+
+  // ---------- 图2：份额 ----------
+  echarts.init(document.getElementById('chart2')).setOption({
+    tooltip: { trigger: 'axis' },
+    legend: { data: ['份额(亿份)', '月度净变动(亿份)'] },
+    grid: { left: 70, right: 70, top: 40, bottom: 50 },
+    dataZoom: [{ type: 'inside' }, { type: 'slider', height: 18, bottom: 8 }],
+    xAxis: { type: 'category', data: DATA.shDates },
+    yAxis: [
+      { type: 'value', name: '份额(亿份)', scale: true },
+      { type: 'value', name: '净变动', scale: true }
+    ],
+    series: [
+      { name: '份额(亿份)', type: 'line', data: DATA.shVals, showSymbol: true, symbolSize: 5,
+        lineStyle: { width: 2, color: '#185FA5' }, itemStyle: { color: '#185FA5' },
+        areaStyle: { color: 'rgba(24,95,165,0.08)' } },
+      { name: '月度净变动(亿份)', type: 'bar', yAxisIndex: 1, data: DATA.shChg,
+        itemStyle: { color: function (p) { return p.value >= 0 ? '#c0392b' : '#1a7f4b'; } } }
+    ]
+  });
+
+  // ---------- 图3：前瞻收益 ----------
+  var buys = DATA.events.filter(function (e) { return e.type === 'buy' && e.fwd.T20 !== null; });
+  var sells = DATA.events.filter(function (e) { return e.type === 'sell' && e.fwd.T20 !== null; });
+  function fwdSeries(events, key) {
+    return events.map(function (e) { return e.fwd[key]; });
+  }
+  var labels = buys.concat(sells).map(function (e) { return e.label; });
+  echarts.init(document.getElementById('chart3')).setOption({
+    tooltip: { trigger: 'axis' },
+    legend: { data: ['T+20', 'T+60', 'T+120'] },
+    grid: { left: 60, right: 30, top: 40, bottom: 110 },
+    xAxis: { type: 'category', data: labels, axisLabel: { interval: 0, rotate: 32, fontSize: 11 } },
+    yAxis: { type: 'value', name: '%', axisLabel: { formatter: '{value}%' } },
+    series: [
+      { name: 'T+20', type: 'bar', data: fwdSeries(buys, 'T20').concat(fwdSeries(sells, 'T20')), itemStyle: { color: '#85B7EB' } },
+      { name: 'T+60', type: 'bar', data: fwdSeries(buys, 'T60').concat(fwdSeries(sells, 'T60')), itemStyle: { color: '#378ADD' } },
+      { name: 'T+120', type: 'bar', data: fwdSeries(buys, 'T120').concat(fwdSeries(sells, 'T120')), itemStyle: { color: '#185FA5' } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>
