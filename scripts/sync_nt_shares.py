@@ -155,7 +155,8 @@ def ensure_daily(st: dict, days: int):
     end = date.today()
     start = end - timedelta(days=days * 2 + 10)
     cal = tencent_calendar(start.isoformat(), end.isoformat())
-    todo = [d for d in cal[-days:] if d not in st.get("daily", {})]
+    # 缺失或空占位（上交所归档晚间才出，白天跑批会拿到空）都要重试
+    todo = [d for d in cal[-days:] if not st.get("daily", {}).get(d)]
     if not todo:
         return 0
     print(f"[日频] 补 {len(todo)} 个交易日: {todo[0]} ~ {todo[-1]}")

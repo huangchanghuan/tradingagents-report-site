@@ -29,11 +29,11 @@
 </head>
 <body>
 <h1>国家队份额监控 — 宽基ETF申赎</h1>
-<div class="sub" id="meta">数据源：上交所官方 ETF 规模归档接口（份额=场内总份额，仅沪市 5 开头，深市 159 开头不在口径内）；月频=每月首个交易日采样（2015 年起），日频=最近 45 个交易日。份额净申购是比 K 线量能更硬的国家队行为指纹——成交量分不出买卖主体，申赎能。</div>
+<div class="sub" id="meta">数据源：上交所官方 ETF 规模归档接口（份额=场内总份额，仅沪市 5 开头，深市 159 开头不在口径内）；月频=每月首个交易日采样（2015 年起），日频=最近 45 个交易日（长周期图尾部已合并日频，近期申赎跳变精确到日）。份额净申购是比 K 线量能更硬的国家队行为指纹——成交量分不出买卖主体，申赎能。</div>
 
 <div class="cards" id="cards"></div>
 
-<h2>510300 份额长周期（2015 至今）</h2>
+<h2>510300 份额长周期（2015 至今 · 月频锚点 + 近45交易日日频细化）</h2>
 <div class="panel"><div id="chart1" style="width:100%;height:340px;"></div></div>
 
 <h2>篮子 ETF 份额 · 最近 45 个交易日</h2>
@@ -85,12 +85,22 @@
       });
     }
 
-    // 图1：510300 月度份额 + 环比
+    // 图1：510300 份额长周期（月频历史锚点 + 最近45个交易日日频细化，日频优先覆盖同日锚点）
     var M = S.monthly510300 || [];
     if (M.length) {
-      var mLabels = M.map(function (p) { return p[0].slice(0, 7); });
-      var mVals = M.map(function (p) { return p[1]; });
-      var mChg = M.map(function (p, i) { return i === 0 ? null : Math.round((p[1] - M[i - 1][1]) * 100) / 100; });
+      var merged = {};
+      M.forEach(function (p) { merged[p[0]] = p[1]; });
+      var D510 = (S.daily && S.daily["510300"]) || [];
+      D510.forEach(function (p) { merged[p[0]] = p[1]; });
+      var pairs = Object.keys(merged).sort().map(function (k) { return [k, merged[k]]; });
+      var mLabels = pairs.map(function (p) { return p[0]; });
+      var mVals = pairs.map(function (p) { return p[1]; });
+      var mChg = pairs.map(function (p, i) { return i === 0 ? null : Math.round((p[1] - pairs[i - 1][1]) * 100) / 100; });
+      // markArea 用真实日期定位（合并日频后类目值是完整日期）
+      function firstDate(prefix) {
+        for (var i = 0; i < pairs.length; i++) { if (pairs[i][0].indexOf(prefix) === 0) return pairs[i][0]; }
+        return prefix;
+      }
       echarts.init(document.getElementById("chart1")).setOption({
         tooltip: { trigger: "axis" },
         legend: { data: ["份额(亿份)", "月度净变动"] },
@@ -106,8 +116,8 @@
             lineStyle: { width: 1.8, color: "#185FA5" }, itemStyle: { color: "#185FA5" },
             areaStyle: { color: "rgba(24,95,165,0.07)" },
             markArea: { silent: true, data: [
-              [{ xAxis: "2026-01", itemStyle: { color: "rgba(196,60,45,0.10)" } }, { xAxis: "2026-06" }],
-              [{ xAxis: "2026-09", itemStyle: { color: "rgba(27,122,75,0.10)" } }, { xAxis: "2026-11" }]
+              [{ xAxis: firstDate("2026-01"), itemStyle: { color: "rgba(196,60,45,0.10)" } }, { xAxis: firstDate("2026-06") }],
+              [{ xAxis: firstDate("2026-09"), itemStyle: { color: "rgba(27,122,75,0.10)" } }, { xAxis: firstDate("2026-11") }]
             ] } },
           { name: "月度净变动", type: "bar", yAxisIndex: 1, data: mChg,
             itemStyle: { color: function (p) { return p.value >= 0 ? "#c0392b" : "#1a7f4b"; } } }
