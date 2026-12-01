@@ -62,6 +62,29 @@ def fetch_monthly_ths(symbol, end_str):
     return [(m, c, h, l) for m, (c, h, l) in sorted(seen.items())]
 
 
+def fetch_monthly_ths_daily(symbol, end_str):
+    """第三级月线回退：同花顺日线年文件（与月线同一字段格式）聚合为月线。
+    close=月内最后一个交易日收盘，high/low=月内极值。
+    用于腾讯月线与同花顺月线同时被节流（501/502）而日线端点仍可用时。"""
+    y0, y1 = THS_START_YEAR[symbol], int(end_str[:4])
+    agg = {}
+    for y in range(y0, y1 + 1):
+        for d, h, l, c in _ths_daily_year(symbol, y):
+            m = d[:4] + "-" + d[4:6]
+            if m > end_str[:7]:
+                continue
+            cur = agg.get(m)
+            if cur is None:
+                agg[m] = [c, h, l]
+            else:
+                cur[0] = c                     # 逐日覆盖 → 月末收盘
+                cur[1] = max(cur[1], h)
+                cur[2] = min(cur[2], l)
+    if not agg:
+        raise RuntimeError(f"{symbol} 同花顺日线聚合月线为空")
+    return [(m, v[0], v[1], v[2]) for m, v in sorted(agg.items())]
+
+
 def fetch_monthly(symbol):
     """腾讯月线（不复权，指数无除权）。返回 [(month, close, high, low)]。
     设 GEN_FORCE_THS=1 可强制走同花顺回退源（模拟腾讯被 WAF 拦的机器，用于测试）。"""
@@ -95,22 +118,37 @@ def _ths_daily_year(symbol, year):
     """同花顺日线年文件（11/YYYY.js），返回 [(date 'YYYYMMDD', high, low)]，失败返回 []。"""
     key = (symbol, year)
     if key not in _THS_DAILY_CACHE:
-        try:
-            url = f"http://d.10jqka.com.cn/v6/line/hs_{THS_CODES[symbol]}/11/{year}.js"
-            req = urllib.request.Request(url, headers={"User-Agent": UA, "Referer": "http://stock.10jqka.com.cn/"})
-            txt = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "ignore")
-            payload = json.loads(re.search(r"\((.*)\)\s*;?\s*$", txt, re.S).group(1))
-            rows = []
-            for r in payload.get("data", "").split(";"):
-                if not r:
-                    continue
-                p = r.split(",")
-                rows.append((p[0], float(p[2]), float(p[3])))   # date, high, low
-            _THS_DAILY_CACHE[key] = rows
-        except Exception:
-            _THS_DAILY_CACHE[key] = []
+        rows = []
+        for attempt in range(3):   # 同花顺间歇性 502 节流，退避重试
+            try:
+                url = f"http://d.10jqka.com.cn/v6/line/hs_{THS_CODES[symbol]}/11/{year}.js"
+                req = urllib.request.Request(url, headers={"User-Agent": UA, "Referer": "http://stock.10jqka.com.cn/"})
+                txt = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "ignore")
+                payload = json.loads(re.search(r"\((.*)\)\s*;?\s*$", txt, re.S).group(1))
+                for r in payload.get("data", "").split(";"):
+                    if not r:
+                        continue
+                    p = r.split(",")
+                    rows.append((p[0], float(p[2]), float(p[3]), float(p[4])))   # date, high, low, close
+                break
+            except Exception:
+                if attempt < 2:
+                    time.sleep(2 + attempt * 3)
+        _THS_DAILY_CACHE[key] = rows
         time.sleep(0.4)
     return _THS_DAILY_CACHE[key]
+
+
+def _realtime_price(symbol):
+    """腾讯实时行情现价（qt.gtimg.cn，第 4 字段）。用于进行中事件在
+    腾讯日线 + 同花顺日线双源均不可用时，作为"低点以来反弹"的保守下界
+    （现价 ≥ 历史盘中最低恒成立；若当日盘中创新低，底部月本身会滚动更新）。失败返回 None。"""
+    try:
+        req = urllib.request.Request(f"https://qt.gtimg.cn/q={symbol}", headers={"User-Agent": UA})
+        fields = urllib.request.urlopen(req, timeout=15).read().decode("gbk", "ignore").split("~")
+        return float(fields[3])
+    except Exception:
+        return None
 
 
 def fetch_daily_window(symbol, start, end):
@@ -129,7 +167,7 @@ def fetch_daily_window(symbol, start, end):
     out = []
     for y in range(int(start[:4]), int(end[:4]) + 1):
         out.extend(_ths_daily_year(symbol, y))
-    sel = [(d, h, l) for d, h, l in out if start <= d <= end]
+    sel = [(d, h, l) for d, h, l, _ in out if start <= d <= end]
     if not sel:
         raise RuntimeError("腾讯与同花顺日线均不可用")
     return sel
@@ -238,6 +276,13 @@ def analyze(symbol, months, closes, highs, lows):
         # 底部月用日线精修（低点日之后的月内高点），低点日之前的高点不计入；
         # 日线精修失败时退回"次月起算"的保守月线口径。
         post_high, ok = _post_low_high(symbol, months, highs, j, tv_lo, ongoing)
+        if not (ok and post_high) and ongoing:
+            # 第三级回退：日线双源均不可用（腾讯 WAF + 同花顺 502）时，
+            # 用实时行情现价作反弹下界，避免"次月起算"回退在底部月=最新月时退化成 0.0%
+            px = _realtime_price(symbol)
+            if px:
+                post_high, ok = max(px, tv_lo), True
+                print(f"    [回退] {symbol} 日线精修不可用，反弹下界采用实时现价 {px:.2f}")
         tail_months = highs[min(j + 1, n):]
         jwin12, jwin24, jall = tail_months[:12], tail_months[:24], tail_months
         pre = [post_high] if (ok and post_high) else []
@@ -368,7 +413,12 @@ def main():
         except Exception as e:
             print(f"{name}: 腾讯月线获取失败（{e.__class__.__name__}），改用同花顺回退源")
             source = "同花顺"
-            ser = fetch_monthly_ths(sym, END)
+            try:
+                ser = fetch_monthly_ths(sym, END)
+            except Exception as e2:
+                print(f"{name}: 同花顺月线亦失败（{e2.__class__.__name__}），降级同花顺日线聚合月线（第三级回退）")
+                source = "同花顺日线聚合"
+                ser = fetch_monthly_ths_daily(sym, END)
         data[sym] = (name,
                      [m for m, _, _, _ in ser],
                      [c for _, c, _, _ in ser],
