@@ -151,6 +151,18 @@ def _realtime_price(symbol):
         return None
 
 
+def _realtime_ohlc(symbol):
+    """腾讯实时行情当日 OHLC（qt.gtimg.cn：3=收 4=昨收 5=开 33=最高 34=最低）。
+    用于给月线补"当月进行中 bar"（同花顺/腾讯月线年文件只在月末结算）。失败返回 None。"""
+    try:
+        req = urllib.request.Request(f"https://qt.gtimg.cn/q={symbol}", headers={"User-Agent": UA})
+        f = urllib.request.urlopen(req, timeout=15).read().decode("gbk", "ignore").split("~")
+        c, o, h, l = float(f[3]), float(f[5]), float(f[33]), float(f[34])
+        return c, max(h, o, c), min(l, o, c)
+    except Exception:
+        return None
+
+
 def fetch_daily_window(symbol, start, end):
     """日线 [(date, high, low)]：腾讯优先（被 WAF 拦/超时则）降级同花顺日线年文件。
     用于精修底部月内的先后顺序（月线分不清月内高低先后）。"""
@@ -419,6 +431,14 @@ def main():
                 print(f"{name}: 同花顺月线亦失败（{e2.__class__.__name__}），降级同花顺日线聚合月线（第三级回退）")
                 source = "同花顺日线聚合"
                 ser = fetch_monthly_ths_daily(sym, END)
+        # 月线年文件只在月末结算：末月早于截止月时补一根"当月进行中 bar"（实时行情 OHLC），
+        # 保证进行中事件的反弹统计与图表末端包含最新交易日。
+        if ser[-1][0] < END[:7]:
+            ohlc = _realtime_ohlc(sym)
+            if ohlc:
+                c, h, l = ohlc
+                ser = ser + [(END[:7], c, h, l)]
+                print(f"    [补充] 月线末月 {ser[-2][0]}，补入 {END[:7]} 进行中 bar（实时收盘 {c:.2f}）")
         data[sym] = (name,
                      [m for m, _, _, _ in ser],
                      [c for _, c, _, _ in ser],
@@ -458,6 +478,8 @@ def main():
     best_r12 = max(r12_all)
     gap_all = [months_between(e["trough"], e["recover"]) for _, _, e in all_events if e["recover"]]
     max_gap = max(gap_all) if gap_all else 0
+    min_gap = min(gap_all) if gap_all else 0
+    n_ongoing = len([e for _, _, e in all_events if e["ongoing"]])
     n_further40 = len([e for _, _, e in all_events if e["further"] <= -0.40])
     min_further = min(further_list)
     print(f"创业板 {len(gem)} 轮，已收复 {len(gem_rec)} 轮（最长 {gem_max} 个月）；"
@@ -502,7 +524,7 @@ th{{background:#f3f4f6}}
 .card{{background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:12px 16px;margin:10px 0}}
 .warn{{background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:12px 16px;margin:10px 0}}
 </style></head><body>
-<h1>A股指数历史大暴跌复盘：跌 30–50% 之后发生了什么</h1>
+<h1>A股指数历史大暴跌复盘：跌超 30% 之后发生了什么</h1>
 {note}
 <h2>一、三张图看全部大暴跌</h2>
 {h3s[0]}{blocks[0]}
@@ -515,10 +537,10 @@ th{{background:#f3f4f6}}
 <h2>三、结论</h2>
 <div class="card">
 <p><b>1. 「暴跌必反弹」——对，但反弹≠收复前高。</b>历史上每次 ≥30% 的暴跌，见底后 12 个月内都出现过显著反弹（盘中口径中位数约 {med_r12 * 100:.0f}%，最强 {fmt_pct(best_r12)}）。
-但<b>收复前高的时间从 1 个月到 {max_gap} 个月不等</b>：上证 2007 年 6124（收盘 5955）<b>19 年未收复</b>；上证 2015 年收盘峰 4612 至今未收复；深成指 2007 年峰至今未收复、2015 年峰用了近 11 年。</p>
+但<b>收复前高的时间从 {min_gap} 个月到 {max_gap} 个月不等</b>：上证 2007 年 6124（收盘 5955）<b>19 年未收复</b>；上证 2015 年收盘峰 4612 至今未收复；深成指 2007 年峰至今未收复、2015 年峰用了近 11 年。</p>
 <p><b>2. 「国家一定会救」——救市历史上多次发生（2008 四万亿、2015 国家队、2024 汇金增持），救的是「不发生系统性风险」，不是「让你的持仓回本」。</b>2008 年救市之后指数照样从 3473 一路跌到盘中 1665；救市只能缩短磨底时间，改变不了跌幅本身。</p>
 <p><b>3. 杠杆的历史答案：在 -30% 处上 2 倍杠杆，2008 年那轮会精确归零。</b>两融维持担保比例约 130%，2 倍杠杆大约只承受得起指数再跌 30%；而历史上 -30% 进场后最大浮亏 ≥40% 的案例有 {n_further40} 次（最深 {fmt_pct(min_further)}）。1.5 倍杠杆只承受得起再跌约 20%，同样多次被击穿。<b>暴跌抄底赚钱的前提是"见底后"才上杠杆——而底部只有事后才知道，提前上杠杆会在黎明前被强平。</b></p>
-<p><b>4. 概率上真正稳的规律只有两条：</b>① 暴跌见底后的第一年，大概率有一波可观反弹（{len(first_year)} 轮已确认见底的事件全部成立）；② 创业板指历史 {len(gem)} 轮暴跌中已见底的 {len(gem_rec)} 轮最终全部收复前高（最长 {gem_max} 个月），但宽基主板指数没有这个保证。</p>
+<p><b>4. 概率上真正稳的规律只有两条：</b>① 暴跌见底后的第一年，大概率有一波可观反弹（含进行中在内全部 {len(first_year)} 轮见底事件无一例外，其中 {n_ongoing} 轮仍在进行中）；② 创业板指历史 {len(gem)} 轮暴跌中已见底的 {len(gem_rec)} 轮最终全部收复前高（最长 {gem_max} 个月），但宽基主板指数没有这个保证。</p>
 </div>
 <div class="warn"><b>给杠杆爱好者的历史底线：</b>如果一定要用杠杆参与暴跌反弹，历史上"能活下来"的做法只有一个——分批、低杠杆（≤1.5 倍）、且只在<b>底部特征确认之后</b>（放量止跌、政策底+市场底双重确认）进场，而不是在下跌途中按 "-30%" 这个数字机械进场。用 "-30% 必反弹" 做逻辑上杠杆，等价于赌自己命好，遇不到 2008。</div>
 <p class="note">口径说明：顶部/底部取盘中极值所在月份；顶点位、底点位、最大跌幅、底后反弹、-30% 进场后的最大浮亏均为盘中极值口径（从最低点起算，如创业板 2026-11 盘中 2155 到反弹高点）；收复前高按月收盘价首次站回；事件检测按月收盘之字形（反弹/回调 ≥20% 确认拐点，跌幅 ≥30%）。进行中事件随每次数据刷新滚动更新。本报告仅为历史统计复盘，不构成投资建议。</p>
