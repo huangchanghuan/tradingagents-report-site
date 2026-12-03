@@ -104,6 +104,23 @@ def main() -> int:
         encoding="utf-8")
     MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
 
+    # 收尾自检：索引里每条 path 的文件必须真实存在，失效条目会导致前端 404
+    stale = [d["id"] for d in docs
+             if not (SITE / d["path"]).is_file()]
+    for sid in stale:
+        manifest.pop(sid, None)
+    if stale:
+        docs = [v["entry"] for v in manifest.values()]
+        docs.sort(key=lambda d: d.get("date") or "0000-00-00", reverse=True)
+        INDEX_JSON.write_text(
+            json.dumps({"generatedAt": datetime.now().isoformat(timespec="seconds"),
+                        "count": len(docs), "docs": docs},
+                       ensure_ascii=False, indent=1),
+            encoding="utf-8")
+        MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False),
+                            encoding="utf-8")
+        print(f"[清理失效条目] {len(stale)} 篇: {', '.join(stale)}")
+
     print(f"[收录成功] {title}")
     print(f"  分类: {kind} | 日期: {date} | 字符数: {len(text)}")
     print(f"  文件: {dest}")
