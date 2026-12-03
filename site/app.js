@@ -1470,7 +1470,16 @@
   });
 
   // ---------- 初始化 ----------
-  fetch("data/reports.json")
+  // 数据请求带版本号（与 index.html 引用 app.js?v= 的版本一致），
+  // 备站静态服务无 Cache-Control，避免 JSON 数据被旧缓存卡住
+  var BUILD = "";
+  try {
+    var _s = document.querySelector('script[src*="app.js"]');
+    if (_s) { var _m = _s.src.match(/[?&]v=([^&]+)/); if (_m) BUILD = _m[1]; }
+  } catch (e) {}
+  function vq(p) { return BUILD ? p + (p.indexOf("?") > -1 ? "&" : "?") + "v=" + BUILD : p; }
+
+  fetch(vq("data/reports.json"))
     .then(function (res) { return res.json(); })
     .then(function (data) {
       REPORTS = data.reports || [];
@@ -1480,7 +1489,7 @@
       renderTree();
       applyHash(); // 按当前 hash 渲染（默认总结页，支持带状态的书签/回退）
       // 每日报告文档（独立模块，加载失败不影响主报告）
-      return fetch("data/tdocs.json").then(function (res) { return res.json(); });
+      return fetch(vq("data/tdocs.json")).then(function (res) { return res.json(); });
     })
     .then(function (tdata) {
       if (!tdata) return;
@@ -1494,7 +1503,7 @@
     })
     .then(function () {
       // 专题报告（独立模块，加载失败不影响主报告）
-      return fetch("data/special.json").then(function (res) { return res.json(); });
+      return fetch(vq("data/special.json")).then(function (res) { return res.json(); });
     })
     .then(function (sdata) {
       if (!sdata) return;
@@ -1509,7 +1518,7 @@
     })
     .then(function () {
       // 教程（独立模块，加载失败不影响主报告）
-      return fetch("data/tutorials.json").then(function (res) { return res.json(); });
+      return fetch(vq("data/tutorials.json")).then(function (res) { return res.json(); });
     })
     .then(function (tutData) {
       if (!tutData) return;
