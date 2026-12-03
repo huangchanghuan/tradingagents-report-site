@@ -1,7 +1,15 @@
 {
-  "generatedAt": "2026-12-03T16:24:18",
-  "count": 54,
+  "generatedAt": "2026-12-03T18:47:16",
+  "count": 55,
   "docs": [
+    {
+      "id": "local-20261203-161446-748846",
+      "title": "Finance报告2026-12-03 16:30:00 小普-claude",
+      "url": "",
+      "kind": "Finance 报告",
+      "date": "2026-12-03",
+      "path": "tdocs/local-20261203-161446-748846.md"
+    },
     {
       "id": "local-20261203-162324-2b56e6",
       "title": "stock-pool-scan技术分析报告 2026-12-03 16:22:57 claude",
@@ -11,12 +19,12 @@
       "path": "tdocs/local-20261203-162324-2b56e6.md"
     },
     {
-      "id": "local-20261203-162418-6b90d2",
-      "title": "Finance报告2026-12-03 17:05:00 小普-claude",
+      "id": "local-20261203-184716-092a6a",
+      "title": "Finance报告2026-12-03 18:10:00 小普-claude",
       "url": "",
       "kind": "Finance 报告",
       "date": "2026-12-03",
-      "path": "tdocs/local-20261203-162418-6b90d2.md"
+      "path": "tdocs/local-20261203-184716-092a6a.md"
     },
     {
       "id": "local-20261202-162035-b1880f",
