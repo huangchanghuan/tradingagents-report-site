@@ -48,6 +48,11 @@
 
 <h2>三、融资融券：跟风盘的"指纹"</h2>
 <div class="panel"><div id="chart4" style="width:100%;height:380px;"></div></div>
+<p style="font-size:12px;color:#6b7280;margin:6px 0 0 2px;">
+<span style="display:inline-block;width:16px;height:10px;border-radius:2px;background:rgba(27,122,75,0.35);vertical-align:middle;"></span> 绿 = 汇金承接（净申购/买入）
+<span style="display:inline-block;width:16px;height:10px;border-radius:2px;background:rgba(196,60,45,0.35);vertical-align:middle;margin-left:14px;"></span> 红 = 汇金赎回（净卖出）
+<span style="display:inline-block;width:16px;height:10px;border-radius:2px;background:rgba(180,120,20,0.35);vertical-align:middle;margin-left:14px;"></span> 黄 = 政策护盘（含混合行为）
+</p>
 <div style="overflow-x:auto;">
 <table id="mtbl">
 <thead><tr><th>窗口</th><th>汇金方向</th><th>窗口初融资余额<br><span style="font-weight:400;font-size:11px;color:#9ca3af">亿元</span></th><th>窗口末融资余额</th><th>窗口内融资变化</th><th>窗口内融券变化</th></tr></thead>
@@ -190,6 +195,18 @@ const DATA = {"dates":["2015-01-05","2015-01-06","2015-01-07","2015-01-08","2015
 
   // ---------- 图4：全市场融资融券余额（融资左轴/融券右轴） ----------
   if (DATA.mDates) {
+    // 窗口边界吸附到两融日历（两融发布日与K线交易日可能差一天，如 12-03 vs 12-04）
+    function mSnap(d, isStart) {
+      var a = DATA.mDates, i;
+      if (isStart) { for (i = 0; i < a.length; i++) { if (a[i] >= d) return a[i]; } return a[a.length - 1]; }
+      for (i = a.length - 1; i >= 0; i--) { if (a[i] <= d) return a[i]; } return a[0];
+    }
+    var mAreas = DATA.events.map(function (e) {
+      return [
+        { xAxis: mSnap(e.start, true), itemStyle: { color: e.type === 'buy' ? 'rgba(27,122,75,0.14)' : (e.type === 'sell' ? 'rgba(196,60,45,0.16)' : 'rgba(180,120,20,0.12)') } },
+        { xAxis: mSnap(e.end, false) }
+      ];
+    });
     echarts.init(document.getElementById('chart4')).setOption({
       tooltip: { trigger: 'axis' },
       legend: { data: ['融资余额(亿元·左轴)', '融券余额(亿元·右轴)'] },
@@ -205,7 +222,7 @@ const DATA = {"dates":["2015-01-05","2015-01-06","2015-01-07","2015-01-08","2015
         { name: '融资余额(亿元·左轴)', type: 'line', data: DATA.mVals, showSymbol: false,
           lineStyle: { width: 1.6, color: '#b45309' }, itemStyle: { color: '#b45309' },
           areaStyle: { color: 'rgba(180,83,9,0.06)' },
-          markArea: { silent: true, data: areas } },
+          markArea: { silent: true, data: mAreas } },
         { name: '融券余额(亿元·右轴)', type: 'line', yAxisIndex: 1, data: DATA.mqVals, showSymbol: false,
           lineStyle: { width: 1.2, color: '#6d28d9' }, itemStyle: { color: '#6d28d9' } }
       ]
