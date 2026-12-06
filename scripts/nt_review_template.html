@@ -46,7 +46,17 @@
 <div class="panel"><div id="chart2" style="width:100%;height:360px;"></div></div>
 <p style="font-size:13px;color:#4b5563;line-height:1.8;">__CHART2_NOTE__</p>
 
-<h2>三、事件窗口量化特征与前瞻收益</h2>
+<h2>三、融资融券：跟风盘的"指纹"</h2>
+<div class="panel"><div id="chart4" style="width:100%;height:380px;"></div></div>
+<div style="overflow-x:auto;">
+<table id="mtbl">
+<thead><tr><th>窗口</th><th>汇金方向</th><th>窗口初融资余额<br><span style="font-weight:400;font-size:11px;color:#9ca3af">亿元</span></th><th>窗口末融资余额</th><th>窗口内融资变化</th><th>窗口内融券变化</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+<p style="font-size:13px;color:#4b5563;line-height:1.8;">__MARGIN_NOTE__</p>
+
+<h2>四、事件窗口量化特征与前瞻收益</h2>
 <div class="panel"><div id="chart3" style="width:100%;height:340px;"></div></div>
 <div style="overflow-x:auto;">
 <table id="tbl">
@@ -56,19 +66,21 @@
 </div>
 <p style="font-size:12px;color:#9ca3af;">__TBL_FOOT__</p>
 
-<h2>四、规律总结</h2>
+<h2>五、规律总结</h2>
 <ol>
 <li><b>位置决定方向，量能决定力度。</b>8 个窗口呈现出干净的分离：国家队净申购窗口（2015-07、2023-10、2024-01~02、2025-04、2026-09~11）全部始于急跌或恐慌之后的低位、窗口末的 250 日价格分位不超过 54%；净赎回窗口（2026-01~02、2026-05~06）窗口末分位均在 90% 以上，2024-10 政策行情高位同样出现天量（分位触顶=创出前高）。承接/赎回窗口的日均量能普遍是前 60 日均量的 1.3~3.6 倍。这与你图上的 Wyckoff 语义完全同构：底部放量=SC/承接，顶部天量=派发/UTAD。</li>
 <li><b>买在恐慌后，卖在亢奋中——但不择时到极端。</b>公告型承接（2023-10-23、2024-02-06、2025-04-07、2026-04）均出现在急跌或恐慌抛售之后而非最低点，买完市场往往继续磨底（2024-01 买完 2 月才见底；2026-09 买完 11 月初才见 3.952）；高位赎回同样分批持续 1~5 个月，而非一次性清仓。评论区"人家跑的可不快"是对的——持有跨度以季度计。</li>
 <li><b>份额是比量能更硬的证据。</b>K线放量只能证明"有大资金在换手"（买卖主体不可见）；ETF 份额净申赎才能锁定配置型资金方向。2026-01 的关键实锤是：510300 总份额 448 亿份已低于汇金系 2025 年末持有的 735 亿份——不用等年报就能倒推汇金大幅赎回。</li>
 <li><b>机制化而非情绪化：类平准基金规则。</b>"低位接、高位撤、再跌再接"已写进政策文本（2026-11-05 国务院金融工作报告、2026-11-27 国常会"类平准基金"）。因此这套规律未来大概率延续，但要接受两个约束：一是承接只托底不拉升（2026 年净申购超 2024 年 924 前全年，指数仍跌约 9.5%）；二是买方结构在变（沪深300 占比 67%→45%，创业板+科创50 升至约 32%），且险资/回购等长期资金混杂在申购队列里，不能把每笔净申购都记到汇金头上。</li>
 <li><b>对使用者的含义。</b>底部放量+份额激增（如 2026-09~11）提示"下行风险被承接"，但趋势反转需等价格自己确认（如 11-27 收复 4.00 的 AR 候选）；高位天量+份额骤降（如 2026-01）是减仓信号——国家队在公开市场做反向操作时，跟风盘的对手盘就是它。</li>
+<li><b>杠杆资金与国家队严格反向（全市场两融佐证）。</b>两波净赎回窗口（2026-01~02、2026-05~06）内大A融资余额分别 <b>+4.3%、+9.5%</b>（合计 +3688 亿，峰值 3.01 万亿恰落在第二波赎回窗口末）；而承接窗口内融资余额持续撤退（2026-09~11 <b>-18.1%</b>）。融资盘是"跟风盘"最硬的量化指纹：汇金卖时它加杠杆追涨，汇金买时它割肉离场——两者互为对手盘。因此融资余额的逆势膨胀本身可作为"派发窗口确认"的辅助信号。</li>
 <li>__LATEST_LI__</li>
 </ol>
 
-<h2>五、数据边界与来源</h2>
+<h2>六、数据边界与来源</h2>
 <ul style="font-size:13px;line-height:1.8;color:#4b5563;">
 <li>价格/成交量：腾讯财经 fqkline 日线（前复权），量单位为手（1手=100份），2015-01-05 起。</li>
+<li>融资融券：东财 datacenter RPTA_RZRQ_LSHJ（沪深合计融资/融券余额，单位亿元），2010-03-31 起全量，每次同步自动重拉。</li>
 <li>份额：上交所官方 ETF 规模接口按日归档（本报告按每月首个交易日采样 + 关键事件日补点；早年存档缺失的月份自动跳过）；季度节点数字来自基金定期报告（华泰柏瑞沪深300ETF 季报/年报），与 Wind 统计口径一致。</li>
 <li>事件窗口：汇金/证金公开公告（2015-07、2023-10-23、2024-02-06、2025-04-07、2026-04-07）、基金定期报告（2026-01~02、2026-05~06 赎回）、媒体与机构测算（财联社 2026-11-27：9 只核心宽基净申购 6759.6 亿元；摩根士丹利估算 2026-01~02 卖出约 800 亿美元，为第三方估算非官方披露）。</li>
 <li>局限：月频份额采样无法精确到日；"国家队"主体（汇金投资/汇金资管/诚通/国新等）的确切申赎比例要等定期报告；前瞻收益样本仅 8 个窗口，不构成统计显著性。</li>
@@ -174,6 +186,49 @@ const DATA = __DATA__;
       { name: 'T+60', type: 'bar', data: fwdSeries(buys, 'T60').concat(fwdSeries(sells, 'T60')), itemStyle: { color: '#378ADD' } },
       { name: 'T+120', type: 'bar', data: fwdSeries(buys, 'T120').concat(fwdSeries(sells, 'T120')), itemStyle: { color: '#185FA5' } }
     ]
+  });
+
+  // ---------- 图4：全市场融资融券余额（融资左轴/融券右轴） ----------
+  if (DATA.mDates) {
+    echarts.init(document.getElementById('chart4')).setOption({
+      tooltip: { trigger: 'axis' },
+      legend: { data: ['融资余额(亿元·左轴)', '融券余额(亿元·右轴)'] },
+      grid: { left: 70, right: 70, top: 40, bottom: 50 },
+      dataZoom: [{ type: 'inside' }, { type: 'slider', height: 18, bottom: 8 }],
+      xAxis: { type: 'category', data: DATA.mDates },
+      yAxis: [
+        { type: 'value', name: '融资(亿)', scale: true,
+          axisLabel: { formatter: function (v) { return (v / 10000) + '万亿'; } } },
+        { type: 'value', name: '融券(亿)', scale: true }
+      ],
+      series: [
+        { name: '融资余额(亿元·左轴)', type: 'line', data: DATA.mVals, showSymbol: false,
+          lineStyle: { width: 1.6, color: '#b45309' }, itemStyle: { color: '#b45309' },
+          areaStyle: { color: 'rgba(180,83,9,0.06)' },
+          markArea: { silent: true, data: areas } },
+        { name: '融券余额(亿元·右轴)', type: 'line', yAxisIndex: 1, data: DATA.mqVals, showSymbol: false,
+          lineStyle: { width: 1.2, color: '#6d28d9' }, itemStyle: { color: '#6d28d9' } }
+      ]
+    });
+  } else {
+    document.getElementById('chart4').innerHTML =
+      '<p style="color:#9ca3af;font-size:13px;padding:20px;">两融数据暂缺（sync_margin.py 未产出），下次同步自动恢复。</p>';
+  }
+
+  // ---------- 融资窗口表 ----------
+  var mtb = document.querySelector('#mtbl tbody');
+  DATA.events.forEach(function (e) {
+    var tr = document.createElement('tr');
+    var cls = e.type === 'buy' ? 'buy' : (e.type === 'sell' ? 'sell' : 'policy');
+    var typeName = e.type === 'buy' ? '承接/买入' : (e.type === 'sell' ? '赎回/卖出' : '政策+护盘');
+    var m = e.mrg;
+    tr.innerHTML = '<td><b>' + e.label + '</b></td>'
+      + '<td><span class="tag ' + cls + '">' + typeName + '</span></td>'
+      + '<td>' + (m ? m.rz0.toLocaleString() : '—') + '</td>'
+      + '<td>' + (m ? m.rz1.toLocaleString() : '—') + '</td>'
+      + '<td>' + (m ? '<span class="' + (m.rzChg > 0 ? 'red' : 'green') + '">' + (m.rzChg > 0 ? '+' : '') + m.rzChg.toLocaleString() + ' 亿 (' + (m.rzPct > 0 ? '+' : '') + m.rzPct + '%)</span>' : '—') + '</td>'
+      + '<td>' + (m ? '<span class="' + (m.rqChg > 0 ? 'red' : 'green') + '">' + (m.rqChg > 0 ? '+' : '') + m.rqChg.toLocaleString() + ' 亿</span>' : '—') + '</td>';
+    mtb.appendChild(tr);
   });
 })();
 </script>

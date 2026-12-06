@@ -7,7 +7,7 @@
   - site/data/nt_shares.json（sync_nt_shares.py 产出）→ 份额曲线（月频锚点 + 日频尾段）
   - 进行中的承接窗口自动延伸到最新交易日并重算指标
   - 动态文字：数据区间、份额曲线注释、表格脚注、「最新动态」条目
-模板: scripts/nt_review_template.html（占位符 __DATA__/__SUB__/__CHART2_NOTE__/__TBL_FOOT__/__LATEST_LI__）
+模板: scripts/nt_review_template.html（占位符 __DATA__/__SUB__/__CHART2_NOTE__/__MARGIN_NOTE__/__TBL_FOOT__/__LATEST_LI__）
 输出: site/special/nt-pattern-review.html + special.json 日期联动
 用法: python3 gen_nt_review.py
 """
@@ -77,6 +77,21 @@ def merge_shares():
     return list(pts.keys()), list(pts.values()), st
 
 
+def load_margin():
+    """全市场融资融券（sync_margin.py 产出），取 2015 起。返回 (dates, rzye亿, rqye亿) 或 None。"""
+    p = SITE / "data" / "margin_market.json"
+    if not p.exists():
+        return None
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    rows = [r for r in d.get("series", []) if r[0] >= START]
+    if len(rows) < 100:
+        return None
+    return [r[0] for r in rows], [r[1] for r in rows], [r[2] for r in rows]
+
+
 def compute_events(dates, closes, vols, events):
     idx = {d: i for i, d in enumerate(dates)}
     n = len(dates)
@@ -115,8 +130,42 @@ def main() -> int:
     # 份额曲线净变动
     sh_chg = [None] + [round(sh_vals[i] - sh_vals[i - 1], 1) for i in range(1, len(sh_vals))]
 
+    # 全市场两融（缺数据时整段优雅降级）
+    m = load_margin()
+    mrg_note = None
+    if m:
+        m_dates, m_rz, m_rq = m
+        m_idx = {d: i for i, d in enumerate(m_dates)}
+        for e in events:
+            # 窗口边界对齐两融日历（窗口内首个/最后一个两融日）
+            win_days = [d for d in m_idx if e["start"] <= d <= e["end"]]
+            if len(win_days) >= 2:
+                i0, i1 = m_idx[win_days[0]], m_idx[win_days[-1]]
+                rz0, rz1 = m_rz[i0], m_rz[i1]
+                rq0, rq1 = m_rq[i0], m_rq[i1]
+                e["mrg"] = {"rz0": round(rz0), "rz1": round(rz1),
+                            "rzChg": round(rz1 - rz0), "rzPct": round((rz1 / rz0 - 1) * 100, 1),
+                            "rqChg": round(rq1 - rq0, 1)}
+            else:
+                e["mrg"] = None
+        cur_rz, cur_rq = m_rz[-1], m_rq[-1]
+        peak_rz, peak_di = max(m_rz), m_rz.index(max(m_rz))
+        pos_rz = round(100 * sum(1 for v in m_rz if v <= cur_rz) / len(m_rz), 1)
+        mo0 = next((i for i, d in enumerate(m_dates) if d >= (date.fromisoformat(m_dates[-1]) - __import__("datetime").timedelta(days=31)).isoformat()), len(m_dates) - 2)
+        mo_chg = round(cur_rz - m_rz[mo0])
+        m_last = m_dates[-1]
+        mrg_note = (
+            f"全市场融资余额 {m_last} 收 {cur_rz:,.0f} 亿（融券余额 {cur_rq:,.0f} 亿），"
+            f"2015 以来分位 {pos_rz}%；距 {m_dates[peak_di]} 峰值 {peak_rz:,.0f} 亿 {100 * (cur_rz - peak_rz) / peak_rz:+.1f}%，"
+            f"近一月 {mo_chg:+,.0f} 亿。读法与份额曲线相反：国家队在窗口内的对手盘是杠杆资金——"
+            f"两波赎回窗口（汇金卖）融资余额分别 +4.3%、+9.5%，承接窗口（汇金买）融资余额持续撤退（本表自动重算）。"
+            f"数据源：东财 datacenter RPTA_RZRQ_LSHJ（沪深合计），每次同步自动重拉。")
+    else:
+        m_dates = m_rz = m_rq = None
+
     data = {"dates": dates, "closes": closes, "vols": vols,
             "shDates": sh_dates, "shVals": sh_vals, "shChg": sh_chg,
+            "mDates": m_dates, "mVals": m_rz, "mqVals": m_rq,
             "events": events, "marks": marks}
 
     # ---------- 动态文字 ----------
@@ -152,7 +201,11 @@ def main() -> int:
     latest_li = (
         f"<b>最新动态（{last_d} 收盘复核，本条每次发布自动重算）。</b>"
         f"510300 收 {last_c} 元，250 日价格分位 {pos}%；"
-        f"份额 {latest_sh} 亿份，最近约一个月净{direction} {abs(chg20)} 亿份（{trend}）。"
+        f"份额 {latest_sh} 亿份，最近约一个月净{direction} {abs(chg20)} 亿份（{trend}）；"
+        + (f"全市场融资余额 {m_dates[-1]} {m_rz[-1]:,.0f} 亿"
+           + (f"，承接窗口内融资盘累计 {m_rz[-1] - m_rz[next(i for i, d in enumerate(m_dates) if d >= events[-1]['start'])]:+,.0f} 亿（杠杆资金仍在撤退）"
+              if events[-1]["type"] == "buy" else "") + "。"
+           if m else "")
         + ("进行中的「2026-09~11 低位承接」窗口已自动延伸至最新交易日并重算指标；"
            if events[-1]["end"] == last_d else "")
         + ("当前处于低位承接窗口，价格尚未确认反转前仅提示「下行风险被承接」，不构成加仓信号。"
@@ -162,6 +215,7 @@ def main() -> int:
     tpl = TEMPLATE.read_text(encoding="utf-8")
     html = (tpl.replace("__SUB__", sub)
                .replace("__CHART2_NOTE__", chart2_note)
+               .replace("__MARGIN_NOTE__", mrg_note or "两融数据暂缺（sync_margin.py 未产出），下次同步自动恢复。")
                .replace("__TBL_FOOT__", tbl_foot)
                .replace("__LATEST_LI__", latest_li)
                .replace("__DATA__", json.dumps(data, ensure_ascii=False, separators=(",", ":"))))
@@ -176,7 +230,8 @@ def main() -> int:
 
     print(f"[国家队复盘] 已重生成: 日线 {dates[0]}~{last_d} ({n} 根) | 份额 {len(sh_vals)} 点 "
           f"(最新 {latest_sh} 亿份) | 窗口末分位: " +
-          ", ".join(f"{e['label'].split()[0]}={e['pos_pct']}%" for e in events))
+          ", ".join(f"{e['label'].split()[0]}={e['pos_pct']}%" for e in events)
+          + (f" | 两融 {len(m_dates)} 日（最新 {m_rz[-1]:,.0f} 亿）" if m else " | 两融缺数据"))
     return 0
 
 

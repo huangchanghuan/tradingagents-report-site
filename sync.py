@@ -663,6 +663,7 @@ def main() -> int:
     for label, script, timeout_s in [
         ("复盘页", ROOT / "scripts" / "gen_crash_review.py", 600),
         ("国家队", ROOT / "scripts" / "sync_nt_shares.py", 420),
+        ("两融余额", ROOT / "scripts" / "sync_margin.py", 180),
         ("国家队复盘", ROOT / "scripts" / "gen_nt_review.py", 300),
     ]:
         if script.exists():
