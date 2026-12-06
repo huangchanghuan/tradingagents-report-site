@@ -154,11 +154,23 @@ def main() -> int:
         mo0 = next((i for i, d in enumerate(m_dates) if d >= (date.fromisoformat(m_dates[-1]) - __import__("datetime").timedelta(days=31)).isoformat()), len(m_dates) - 2)
         mo_chg = round(cur_rz - m_rz[mo0])
         m_last = m_dates[-1]
+        # 2022 熊市读法（动态计算：2021 末 vs 2022 年内低点）
+        rz22 = [v for d, v in zip(m_dates, m_rz) if d.startswith("2022")]
+        rz21e = max((v for d, v in zip(m_dates, m_rz) if d.startswith("2021-12")), default=m_rz[0])
+        lo22 = min(rz22) if rz22 else rz21e
+        d22 = next(d for d, v in zip(m_dates, m_rz) if v == lo22)
+        drop22 = round(100 * (lo22 / rz21e - 1), 1)
         mrg_note = (
             f"全市场融资余额 {m_last} 收 {cur_rz:,.0f} 亿（融券余额 {cur_rq:,.0f} 亿），"
             f"2015 以来分位 {pos_rz}%；距 {m_dates[peak_di]} 峰值 {peak_rz:,.0f} 亿 {100 * (cur_rz - peak_rz) / peak_rz:+.1f}%，"
             f"近一月 {mo_chg:+,.0f} 亿。读法与份额曲线相反：国家队在窗口内的对手盘是杠杆资金——"
             f"两波赎回窗口（汇金卖）融资余额分别 +4.3%、+9.5%，承接窗口（汇金买）融资余额持续撤退（本表自动重算）。"
+            f"<b>融券（紫线）要当制度变量读：</b>2020~2021 暴增至 1,739 亿峰值（2021-09）不是方向性做空，"
+            f"而是转融通扩容（公募出借/战配股出借/标的 500→2000+ 只）叠加量化中性策略的对冲腿——峰值恰在牛市顶前，熊市反而在降；"
+            f"2023-10 证监会收紧融券、2024-01 暂停限售股出借后，2024 年末只剩 104 亿，起落完全跟随政策周期。"
+            f"<b>融资（橙线）在 2022 熊市并非没降：</b>{rz21e:,.0f} 亿 → {d22} 低点 {lo22:,.0f} 亿（{drop22}%），"
+            f"只是 y 轴量程大、视觉上像横盘；出清集中在 2022-04 急跌段（单月 -8.7%），阴跌震荡期存量浮亏仓扛单不出清，"
+            f"与 2015-07 强平连环爆仓（单月 -24.6%）机制完全不同。"
             f"数据源：东财 datacenter RPTA_RZRQ_LSHJ（沪深合计），每次同步自动重拉。")
     else:
         m_dates = m_rz = m_rq = None
