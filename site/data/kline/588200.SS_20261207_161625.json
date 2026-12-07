@@ -1,0 +1,1 @@
+{"ticker": "588200.SS", "candles": null, "plan": [{"type": "target", "price": 0.822, "price2": null, "label": "目标价"}, {"type": "stop", "price": 0.872, "price2": null, "label": "收盘失守清仓止损"}, {"type": "trigger", "price": 0.921, "price2": 0.929, "label": "两日收盘站稳加仓"}, {"type": "trigger", "price": 0.926, "price2": 0.929, "label": "放量突破解套区重估"}]}
