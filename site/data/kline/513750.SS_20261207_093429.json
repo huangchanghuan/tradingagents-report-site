@@ -1,0 +1,1 @@
+{"ticker": "513750.SS", "candles": null, "plan": [{"type": "clear", "price": 1.2865, "price2": null, "label": "2×ATR最后清仓参考"}, {"type": "stop", "price": 1.301, "price2": null, "label": "收盘破位减仓触发"}, {"type": "trigger", "price": 1.3673, "price2": null, "label": "放量站上触发上调"}, {"type": "trigger", "price": 1.3998, "price2": null, "label": "双底修复确认位"}]}
