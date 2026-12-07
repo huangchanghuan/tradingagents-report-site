@@ -1,7 +1,15 @@
 {
- "generatedAt": "2026-12-04T18:05:10",
- "count": 57,
+ "generatedAt": "2026-12-07T18:41:18",
+ "count": 58,
  "docs": [
+  {
+   "id": "local-20261207-184118-decf1f",
+   "title": "Finance报告2026-12-07 18:40:00 WorkBuddy",
+   "url": "",
+   "kind": "Finance 报告",
+   "date": "2026-12-07",
+   "path": "tdocs/local-20261207-184118-decf1f.md"
+  },
   {
    "id": "local-20261204-164112-128ddf",
    "title": "stock-pool-scan技术分析报告 2026-12-04 16:40:52 claude",
