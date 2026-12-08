@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-07T16:31:21",
+ "generatedAt": "2026-12-08T16:42:23",
  "source": "C:\\Users\\Administrator\\.tradingagents\\logs\\reports",
- "count": 17,
+ "count": 18,
  "brief": {
-  "start": "11-30",
-  "end": "12-07",
-  "reportCount": 17,
+  "start": "12-01",
+  "end": "12-08",
+  "reportCount": 18,
   "stockCount": 6,
   "buyCount": 0,
   "overweightCount": 2,
@@ -23,15 +23,453 @@
   "failLesson": "必须有计划。盈利后，最重要的是锁住利润，重点考虑什么时候离场，不要变成亏本了。"
  },
  "strategy": [
-  "市场判断：偏多但未达满配信心（以 Overweight/增持 为主）——近一周 买入 0 / 增持 2 / 中性 2 / 减持·卖出 2（平均评级分 +0.0）。",
+  "市场判断：偏多但未达满配信心（以 Overweight/增持 为主）——近一周 买入 0 / 增持 2 / 中性 2 / 减持·卖出 2（平均评级分 -0.2）。",
   "是否右侧：方向看多但证据未强到满配级，增持标的可新开仓但要分批、小仓位；持有级标的不新开仓。",
   "仓位建议：20%-50% 分批小仓位介入，挂确认条件（放量突破 / 日线站上 MA5/MA10 / 回踩不破关键位），确认后逐步加仓。",
   "若只有空仓和满仓两个选择：空仓（增持只是可新开仓但需克制，未达满配信心宁缺毋滥）。",
-  "风险纪律：588200.SS、513750.SS 评级偏空，已持仓的立即严格执行止损，未持仓的不要接飞刀。",
+  "风险纪律：513750.SS、159949.SZ 评级偏空，已持仓的立即严格执行止损，未持仓的不要接飞刀。",
   "评级阶梯：Buy（买入）→ Overweight（增持）→ Hold（持有）→ Reduce（减持）→ Sell（卖出）；买入=标准配置甚至满配立即建仓，增持=分批小仓位挂确认条件，持有=不新开仓。",
   "（以上为基于近一周报告评级的规则化推断，不构成投资建议）"
  ],
  "reports": [
+  {
+   "id": "510300.SS_20261208_162905",
+   "ticker": "510300.SS",
+   "name": "华泰柏瑞沪深300ETF",
+   "date": "2026-12-08",
+   "rating": "持有",
+   "generated": "2026-12-08 16:29:05",
+   "target": "4.24",
+   "horizon": "1–2 个月（至 4.186 或 3.952 触发线决出方向）",
+   "summary": "对 510300.SS 维持 Hold：现价 4.088 位于震荡区间中部，不加仓、不减仓，保持现有敞口不变。将名义敞口上限从 42% 下调至 30%–35%（采纳中立派折中方案）；已超上限者利用 4.18–4.20 无量反弹或假突破减至线以下，而非在 4.088 恐慌砍仓。设两条条件触发的加仓：回…",
+   "stamp": "20261208_162905",
+   "files": {
+    "complete": {
+     "path": "complete_report.md",
+     "label": "完整报告"
+    },
+    "analysts": [
+     {
+      "path": "1_analysts/fundamentals.md",
+      "label": "基本面分析师"
+     },
+     {
+      "path": "1_analysts/market.md",
+      "label": "市场分析师"
+     },
+     {
+      "path": "1_analysts/news.md",
+      "label": "新闻分析师"
+     }
+    ],
+    "research": [
+     {
+      "path": "2_research/bear.md",
+      "label": "空方观点"
+     },
+     {
+      "path": "2_research/bull.md",
+      "label": "多方观点"
+     },
+     {
+      "path": "2_research/manager.md",
+      "label": "研究经理"
+     }
+    ],
+    "trading": [
+     {
+      "path": "3_trading/trader.md",
+      "label": "交易员"
+     }
+    ],
+    "risk": [
+     {
+      "path": "4_risk/aggressive.md",
+      "label": "激进派"
+     },
+     {
+      "path": "4_risk/conservative.md",
+      "label": "保守派"
+     },
+     {
+      "path": "4_risk/neutral.md",
+      "label": "中立派"
+     }
+    ],
+    "decision": [
+     {
+      "path": "5_portfolio/decision.md",
+      "label": "最终决策"
+     }
+    ]
+   },
+   "aux": "data/kline/510300.SS_20261208_162905.json"
+  },
+  {
+   "id": "510500.SS_20261208_162602",
+   "ticker": "510500.SS",
+   "name": "中证500ETF",
+   "date": "2026-12-08",
+   "rating": "增持",
+   "generated": "2026-12-08 16:26:02",
+   "target": "6.8463",
+   "horizon": "2-8 weeks (signal-verification dependent)",
+   "summary": "对510500.SS（中证500 ETF，沪市）给予超配并按\"有条件小仓分批\"执行，不追现价6.559。仅在回撤至6.40-6.44区间（布林中轨6.3717与10日EMA 6.4458之间）挂限价单，首笔2%-3%组合净值，第二笔2%-3%需收盘守住6.34-6.37且无放量下跌，初始总仓位不超过…",
+   "stamp": "20261208_162602",
+   "files": {
+    "complete": {
+     "path": "complete_report.md",
+     "label": "完整报告"
+    },
+    "analysts": [
+     {
+      "path": "1_analysts/fundamentals.md",
+      "label": "基本面分析师"
+     },
+     {
+      "path": "1_analysts/market.md",
+      "label": "市场分析师"
+     },
+     {
+      "path": "1_analysts/news.md",
+      "label": "新闻分析师"
+     }
+    ],
+    "research": [
+     {
+      "path": "2_research/bear.md",
+      "label": "空方观点"
+     },
+     {
+      "path": "2_research/bull.md",
+      "label": "多方观点"
+     },
+     {
+      "path": "2_research/manager.md",
+      "label": "研究经理"
+     }
+    ],
+    "trading": [
+     {
+      "path": "3_trading/trader.md",
+      "label": "交易员"
+     }
+    ],
+    "risk": [
+     {
+      "path": "4_risk/aggressive.md",
+      "label": "激进派"
+     },
+     {
+      "path": "4_risk/conservative.md",
+      "label": "保守派"
+     },
+     {
+      "path": "4_risk/neutral.md",
+      "label": "中立派"
+     }
+    ],
+    "decision": [
+     {
+      "path": "5_portfolio/decision.md",
+      "label": "最终决策"
+     }
+    ]
+   },
+   "aux": "data/kline/510500.SS_20261208_162602.json"
+  },
+  {
+   "id": "588200.SS_20261208_161852",
+   "ticker": "588200.SS",
+   "name": "科创芯片ETF嘉实",
+   "date": "2026-12-08",
+   "rating": "增持",
+   "generated": "2026-12-08 16:18:52",
+   "target": "未提供",
+   "horizon": "1-3 months",
+   "summary": "对 588200.SS 执行方向偏多但降级建仓：不在 0.931 一次性买入 6%-7%，首笔最多 3%-4% 且须按 2.5%-3% 跳空压力测试重估风险预算，超限则空仓等待。触发二选一：回踩 0.888-0.876 缩量企稳、或收盘站上 0.946 且次日跟随放量。三右侧条件齐备后加至 10%-…",
+   "stamp": "20261208_161852",
+   "files": {
+    "complete": {
+     "path": "complete_report.md",
+     "label": "完整报告"
+    },
+    "analysts": [
+     {
+      "path": "1_analysts/fundamentals.md",
+      "label": "基本面分析师"
+     },
+     {
+      "path": "1_analysts/market.md",
+      "label": "市场分析师"
+     },
+     {
+      "path": "1_analysts/news.md",
+      "label": "新闻分析师"
+     }
+    ],
+    "research": [
+     {
+      "path": "2_research/bear.md",
+      "label": "空方观点"
+     },
+     {
+      "path": "2_research/bull.md",
+      "label": "多方观点"
+     },
+     {
+      "path": "2_research/manager.md",
+      "label": "研究经理"
+     }
+    ],
+    "trading": [
+     {
+      "path": "3_trading/trader.md",
+      "label": "交易员"
+     }
+    ],
+    "risk": [
+     {
+      "path": "4_risk/aggressive.md",
+      "label": "激进派"
+     },
+     {
+      "path": "4_risk/conservative.md",
+      "label": "保守派"
+     },
+     {
+      "path": "4_risk/neutral.md",
+      "label": "中立派"
+     }
+    ],
+    "decision": [
+     {
+      "path": "5_portfolio/decision.md",
+      "label": "最终决策"
+     }
+    ]
+   },
+   "aux": "data/kline/588200.SS_20261208_161852.json"
+  },
+  {
+   "id": "512100.SS_20261208_161757",
+   "ticker": "512100.SS",
+   "name": "南方中证1000ETF，跟踪中证1000指数 000852",
+   "date": "2026-12-08",
+   "rating": "持有",
+   "generated": "2026-12-08 16:17:57",
+   "target": "2.71",
+   "horizon": "2-4周（区间震荡期，触发式重评）",
+   "summary": "维持现有512100.SS敞口不动：不在2.515追高，不执行2.475入场、2.375止损的战术多单（止损仅1.07×ATR），也不主动减仓。现有敞口保护性止损2.375，收盘跌破2.413且放量超30亿股则无条件离场。条件式加仓分层解锁：第一层（收盘连续3日站上2.6522+3日中至少2日量能≥…",
+   "stamp": "20261208_161757",
+   "files": {
+    "complete": {
+     "path": "complete_report.md",
+     "label": "完整报告"
+    },
+    "analysts": [
+     {
+      "path": "1_analysts/fundamentals.md",
+      "label": "基本面分析师"
+     },
+     {
+      "path": "1_analysts/market.md",
+      "label": "市场分析师"
+     },
+     {
+      "path": "1_analysts/news.md",
+      "label": "新闻分析师"
+     }
+    ],
+    "research": [
+     {
+      "path": "2_research/bear.md",
+      "label": "空方观点"
+     },
+     {
+      "path": "2_research/bull.md",
+      "label": "多方观点"
+     },
+     {
+      "path": "2_research/manager.md",
+      "label": "研究经理"
+     }
+    ],
+    "trading": [
+     {
+      "path": "3_trading/trader.md",
+      "label": "交易员"
+     }
+    ],
+    "risk": [
+     {
+      "path": "4_risk/aggressive.md",
+      "label": "激进派"
+     },
+     {
+      "path": "4_risk/conservative.md",
+      "label": "保守派"
+     },
+     {
+      "path": "4_risk/neutral.md",
+      "label": "中立派"
+     }
+    ],
+    "decision": [
+     {
+      "path": "5_portfolio/decision.md",
+      "label": "最终决策"
+     }
+    ]
+   },
+   "aux": "data/kline/512100.SS_20261208_161757.json"
+  },
+  {
+   "id": "513750.SS_20261208_160928",
+   "ticker": "513750.SS",
+   "name": "港股通非银ETF广发",
+   "date": "2026-12-08",
+   "rating": "卖出",
+   "generated": "2026-12-08 16:09:28",
+   "target": "未提供",
+   "horizon": "1-3 个月",
+   "summary": "对 513750.SS 执行\"减配式 SELL\"：目标敞口降至标准配置的 35%–45%，不建净空头、不加杠杆。执行分三档：第一档在 1.366–1.375 立即执行计划减仓量约 40%（吸取前次教训，高跳空风险下不把减仓全部押在更高挂单）；第二档在 1.385–1.3935（50SMA 供给区）再…",
+   "stamp": "20261208_160928",
+   "files": {
+    "complete": {
+     "path": "complete_report.md",
+     "label": "完整报告"
+    },
+    "analysts": [
+     {
+      "path": "1_analysts/fundamentals.md",
+      "label": "基本面分析师"
+     },
+     {
+      "path": "1_analysts/market.md",
+      "label": "市场分析师"
+     },
+     {
+      "path": "1_analysts/news.md",
+      "label": "新闻分析师"
+     }
+    ],
+    "research": [
+     {
+      "path": "2_research/bear.md",
+      "label": "空方观点"
+     },
+     {
+      "path": "2_research/bull.md",
+      "label": "多方观点"
+     },
+     {
+      "path": "2_research/manager.md",
+      "label": "研究经理"
+     }
+    ],
+    "trading": [
+     {
+      "path": "3_trading/trader.md",
+      "label": "交易员"
+     }
+    ],
+    "risk": [
+     {
+      "path": "4_risk/aggressive.md",
+      "label": "激进派"
+     },
+     {
+      "path": "4_risk/conservative.md",
+      "label": "保守派"
+     },
+     {
+      "path": "4_risk/neutral.md",
+      "label": "中立派"
+     }
+    ],
+    "decision": [
+     {
+      "path": "5_portfolio/decision.md",
+      "label": "最终决策"
+     }
+    ]
+   },
+   "aux": "data/kline/513750.SS_20261208_160928.json"
+  },
+  {
+   "id": "159949.SZ_20261208_160851",
+   "ticker": "159949.SZ",
+   "name": "创业板50ETF",
+   "date": "2026-12-08",
+   "rating": "减持",
+   "generated": "2026-12-08 16:08:51",
+   "target": "0.966",
+   "horizon": "数周至数月，直至方向确认信号出现",
+   "summary": "将159949.SZ敞口压至基准配置的一半以下（≤2%总仓位），但纠正上次\"把减仓全部挂在反弹触发价\"的教训：即日起以市价先执行计划减仓量的第一笔（三分之一），其余以限价分批挂在1.048–1.060三重阻力带（10EMA 1.05979、布林中轨1.05835、VWMA 1.05325），接受部分…",
+   "stamp": "20261208_160851",
+   "files": {
+    "complete": {
+     "path": "complete_report.md",
+     "label": "完整报告"
+    },
+    "analysts": [
+     {
+      "path": "1_analysts/fundamentals.md",
+      "label": "基本面分析师"
+     },
+     {
+      "path": "1_analysts/market.md",
+      "label": "市场分析师"
+     },
+     {
+      "path": "1_analysts/news.md",
+      "label": "新闻分析师"
+     }
+    ],
+    "research": [
+     {
+      "path": "2_research/bear.md",
+      "label": "空方观点"
+     },
+     {
+      "path": "2_research/bull.md",
+      "label": "多方观点"
+     },
+     {
+      "path": "2_research/manager.md",
+      "label": "研究经理"
+     }
+    ],
+    "trading": [
+     {
+      "path": "3_trading/trader.md",
+      "label": "交易员"
+     }
+    ],
+    "risk": [
+     {
+      "path": "4_risk/aggressive.md",
+      "label": "激进派"
+     },
+     {
+      "path": "4_risk/conservative.md",
+      "label": "保守派"
+     },
+     {
+      "path": "4_risk/neutral.md",
+      "label": "中立派"
+     }
+    ],
+    "decision": [
+     {
+      "path": "5_portfolio/decision.md",
+      "label": "最终决策"
+     }
+    ]
+   },
+   "aux": "data/kline/159949.SZ_20261208_160851.json"
+  },
   {
    "id": "510500.SS_20261207_162636",
    "ticker": "510500.SS",
@@ -907,366 +1345,6 @@
     ]
    },
    "aux": "data/kline/159949.SZ_20261207_093332.json"
-  },
-  {
-   "id": "510500.SS_20261205_162724",
-   "ticker": "510500.SS",
-   "name": "中证500ETF，上交所",
-   "date": "2026-12-05",
-   "rating": "增持",
-   "generated": "2026-12-05 16:27:24",
-   "target": "6.885",
-   "horizon": "1-3 months",
-   "summary": "对510500.SS维持看多但压缩风险预算：首仓以常规战术仓的50%（约当前名义敞口50–60%）在6.40–6.45区间建立，硬止损6.13（约1.4×ATR），日收盘跌破6.389（布林中轨）减半、跌破5.834清仓；再次出现放量收于当日最低的阴线则无条件减1/3。仅当日收盘站上6.72–6.7…",
-   "stamp": "20261205_162724",
-   "files": {
-    "complete": {
-     "path": "complete_report.md",
-     "label": "完整报告"
-    },
-    "analysts": [
-     {
-      "path": "1_analysts/fundamentals.md",
-      "label": "基本面分析师"
-     },
-     {
-      "path": "1_analysts/market.md",
-      "label": "市场分析师"
-     },
-     {
-      "path": "1_analysts/news.md",
-      "label": "新闻分析师"
-     }
-    ],
-    "research": [
-     {
-      "path": "2_research/bear.md",
-      "label": "空方观点"
-     },
-     {
-      "path": "2_research/bull.md",
-      "label": "多方观点"
-     },
-     {
-      "path": "2_research/manager.md",
-      "label": "研究经理"
-     }
-    ],
-    "trading": [
-     {
-      "path": "3_trading/trader.md",
-      "label": "交易员"
-     }
-    ],
-    "risk": [
-     {
-      "path": "4_risk/aggressive.md",
-      "label": "激进派"
-     },
-     {
-      "path": "4_risk/conservative.md",
-      "label": "保守派"
-     },
-     {
-      "path": "4_risk/neutral.md",
-      "label": "中立派"
-     }
-    ],
-    "decision": [
-     {
-      "path": "5_portfolio/decision.md",
-      "label": "最终决策"
-     }
-    ]
-   }
-  },
-  {
-   "id": "510300.SS_20261205_162611",
-   "ticker": "510300.SS",
-   "name": "华泰柏瑞沪深300ETF",
-   "date": "2026-12-05",
-   "rating": "持有",
-   "generated": "2026-12-05 16:26:11",
-   "target": "",
-   "horizon": "",
-   "summary": "",
-   "stamp": "20261205_162611",
-   "files": {
-    "complete": {
-     "path": "complete_report.md",
-     "label": "完整报告"
-    },
-    "analysts": [
-     {
-      "path": "1_analysts/fundamentals.md",
-      "label": "基本面分析师"
-     },
-     {
-      "path": "1_analysts/market.md",
-      "label": "市场分析师"
-     },
-     {
-      "path": "1_analysts/news.md",
-      "label": "新闻分析师"
-     }
-    ],
-    "research": [
-     {
-      "path": "2_research/bear.md",
-      "label": "空方观点"
-     },
-     {
-      "path": "2_research/bull.md",
-      "label": "多方观点"
-     },
-     {
-      "path": "2_research/manager.md",
-      "label": "研究经理"
-     }
-    ],
-    "trading": [
-     {
-      "path": "3_trading/trader.md",
-      "label": "交易员"
-     }
-    ],
-    "risk": [
-     {
-      "path": "4_risk/aggressive.md",
-      "label": "激进派"
-     },
-     {
-      "path": "4_risk/conservative.md",
-      "label": "保守派"
-     },
-     {
-      "path": "4_risk/neutral.md",
-      "label": "中立派"
-     }
-    ],
-    "decision": [
-     {
-      "path": "5_portfolio/decision.md",
-      "label": "最终决策"
-     }
-    ]
-   }
-  },
-  {
-   "id": "588200.SS_20261205_161745",
-   "ticker": "588200.SS",
-   "name": "科创芯片ETF，上交所科创板",
-   "date": "2026-12-05",
-   "rating": "持有",
-   "generated": "2026-12-05 16:17:45",
-   "target": "0.979",
-   "horizon": "1-3 months",
-   "summary": "维持588200.SS现有卫星仓（权益占比5%–10%）不加不减，现价0.925–0.96区间禁止追买。设两组条件单由市场裁决方向：日收盘放量（≥50亿股）站上0.984且回抽0.96–0.97不破，可小仓加至上限10%（突破确认后极端上限15%）；日收盘放量跌破0.869无条件减半，跌破0.855…",
-   "stamp": "20261205_161745",
-   "files": {
-    "complete": {
-     "path": "complete_report.md",
-     "label": "完整报告"
-    },
-    "analysts": [
-     {
-      "path": "1_analysts/fundamentals.md",
-      "label": "基本面分析师"
-     },
-     {
-      "path": "1_analysts/market.md",
-      "label": "市场分析师"
-     },
-     {
-      "path": "1_analysts/news.md",
-      "label": "新闻分析师"
-     }
-    ],
-    "research": [
-     {
-      "path": "2_research/bear.md",
-      "label": "空方观点"
-     },
-     {
-      "path": "2_research/bull.md",
-      "label": "多方观点"
-     },
-     {
-      "path": "2_research/manager.md",
-      "label": "研究经理"
-     }
-    ],
-    "trading": [
-     {
-      "path": "3_trading/trader.md",
-      "label": "交易员"
-     }
-    ],
-    "risk": [
-     {
-      "path": "4_risk/aggressive.md",
-      "label": "激进派"
-     },
-     {
-      "path": "4_risk/conservative.md",
-      "label": "保守派"
-     },
-     {
-      "path": "4_risk/neutral.md",
-      "label": "中立派"
-     }
-    ],
-    "decision": [
-     {
-      "path": "5_portfolio/decision.md",
-      "label": "最终决策"
-     }
-    ]
-   }
-  },
-  {
-   "id": "513750.SS_20261205_161017",
-   "ticker": "513750.SS",
-   "name": "港股通非银ETF广发",
-   "date": "2026-12-05",
-   "rating": "持有",
-   "generated": "2026-12-05 16:10:17",
-   "target": "",
-   "horizon": "",
-   "summary": "",
-   "stamp": "20261205_161017",
-   "files": {
-    "complete": {
-     "path": "complete_report.md",
-     "label": "完整报告"
-    },
-    "analysts": [
-     {
-      "path": "1_analysts/fundamentals.md",
-      "label": "基本面分析师"
-     },
-     {
-      "path": "1_analysts/market.md",
-      "label": "市场分析师"
-     },
-     {
-      "path": "1_analysts/news.md",
-      "label": "新闻分析师"
-     }
-    ],
-    "research": [
-     {
-      "path": "2_research/bear.md",
-      "label": "空方观点"
-     },
-     {
-      "path": "2_research/bull.md",
-      "label": "多方观点"
-     },
-     {
-      "path": "2_research/manager.md",
-      "label": "研究经理"
-     }
-    ],
-    "trading": [
-     {
-      "path": "3_trading/trader.md",
-      "label": "交易员"
-     }
-    ],
-    "risk": [
-     {
-      "path": "4_risk/aggressive.md",
-      "label": "激进派"
-     },
-     {
-      "path": "4_risk/conservative.md",
-      "label": "保守派"
-     },
-     {
-      "path": "4_risk/neutral.md",
-      "label": "中立派"
-     }
-    ],
-    "decision": [
-     {
-      "path": "5_portfolio/decision.md",
-      "label": "最终决策"
-     }
-    ]
-   }
-  },
-  {
-   "id": "159949.SZ_20261205_160953",
-   "ticker": "159949.SZ",
-   "name": "创业板50ETF",
-   "date": "2026-12-05",
-   "rating": "减持",
-   "generated": "2026-12-05 16:09:53",
-   "target": "",
-   "horizon": "",
-   "summary": "",
-   "stamp": "20261205_160953",
-   "files": {
-    "complete": {
-     "path": "complete_report.md",
-     "label": "完整报告"
-    },
-    "analysts": [
-     {
-      "path": "1_analysts/fundamentals.md",
-      "label": "基本面分析师"
-     },
-     {
-      "path": "1_analysts/market.md",
-      "label": "市场分析师"
-     },
-     {
-      "path": "1_analysts/news.md",
-      "label": "新闻分析师"
-     }
-    ],
-    "research": [
-     {
-      "path": "2_research/bear.md",
-      "label": "空方观点"
-     },
-     {
-      "path": "2_research/bull.md",
-      "label": "多方观点"
-     },
-     {
-      "path": "2_research/manager.md",
-      "label": "研究经理"
-     }
-    ],
-    "trading": [
-     {
-      "path": "3_trading/trader.md",
-      "label": "交易员"
-     }
-    ],
-    "risk": [
-     {
-      "path": "4_risk/aggressive.md",
-      "label": "激进派"
-     },
-     {
-      "path": "4_risk/conservative.md",
-      "label": "保守派"
-     },
-     {
-      "path": "4_risk/neutral.md",
-      "label": "中立派"
-     }
-    ],
-    "decision": [
-     {
-      "path": "5_portfolio/decision.md",
-      "label": "最终决策"
-     }
-    ]
-   }
   }
  ]
 }

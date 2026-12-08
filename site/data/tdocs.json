@@ -1,7 +1,15 @@
 {
- "generatedAt": "2026-12-07T18:41:18",
- "count": 58,
+ "generatedAt": "2026-12-08T16:09:10",
+ "count": 59,
  "docs": [
+  {
+   "id": "local-20261208-160910-3b9b3d",
+   "title": "Finance报告2026-12-08 16:01:28 WorkBuddy定时分析",
+   "url": "",
+   "kind": "Finance 报告",
+   "date": "2026-12-08",
+   "path": "tdocs/local-20261208-160910-3b9b3d.md"
+  },
   {
    "id": "local-20261207-184118-decf1f",
    "title": "Finance报告2026-12-07 18:40:00 WorkBuddy",
