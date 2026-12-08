@@ -24,11 +24,12 @@ INDICES = [
     ("sh000001", "上证指数"),
     ("sz399001", "深证成指"),
     ("sz399006", "创业板指"),
+    ("sh000688", "科创50"),
 ]
 
 # 同花顺月线回退源（腾讯 ifzq 接口被 WAF 拦时使用）
-THS_CODES = {"sh000001": "1A0001", "sz399001": "399001", "sz399006": "399006"}
-THS_START_YEAR = {"sh000001": 1990, "sz399001": 1993, "sz399006": 2010}
+THS_CODES = {"sh000001": "1A0001", "sz399001": "399001", "sz399006": "399006", "sh000688": "000688"}
+THS_START_YEAR = {"sh000001": 1990, "sz399001": 1993, "sz399006": 2010, "sh000688": 2019}
 
 
 def fetch_monthly_ths(symbol, end_str):
@@ -421,16 +422,20 @@ def main():
     source = "腾讯"
     for sym, name in INDICES:
         try:
-            ser = fetch_monthly(sym)
-        except Exception as e:
-            print(f"{name}: 腾讯月线获取失败（{e.__class__.__name__}），改用同花顺回退源")
-            source = "同花顺"
             try:
-                ser = fetch_monthly_ths(sym, END)
-            except Exception as e2:
-                print(f"{name}: 同花顺月线亦失败（{e2.__class__.__name__}），降级同花顺日线聚合月线（第三级回退）")
-                source = "同花顺日线聚合"
-                ser = fetch_monthly_ths_daily(sym, END)
+                ser = fetch_monthly(sym)
+            except Exception as e:
+                print(f"{name}: 腾讯月线获取失败（{e.__class__.__name__}），改用同花顺回退源")
+                source = "同花顺"
+                try:
+                    ser = fetch_monthly_ths(sym, END)
+                except Exception as e2:
+                    print(f"{name}: 同花顺月线亦失败（{e2.__class__.__name__}），降级同花顺日线聚合月线（第三级回退）")
+                    source = "同花顺日线聚合"
+                    ser = fetch_monthly_ths_daily(sym, END)
+        except Exception as e3:   # 该指数三级数据源全挂：跳过，不影响其他指数
+            print(f"{name}: 三级数据源均失败（{e3.__class__.__name__}），本轮跳过")
+            continue
         # 月线年文件只在月末结算：末月早于截止月时补一根"当月进行中 bar"（实时行情 OHLC），
         # 保证进行中事件的反弹统计与图表末端包含最新交易日。
         if ser[-1][0] < END[:7]:
@@ -492,9 +497,8 @@ def main():
         y0, y1 = months[0][:4], months[-1][:4]
         h3s.append(f"<h3>{name}（{sym}，月线 {y0}–{y1}）</h3>")
         blocks.append(render_svg(months, closes, events, name) + render_table(events))
-
-    def entry_row(sym_name):
-        pass
+    charts_html = "".join(f"{h}{b}" for h, b in zip(h3s, blocks))
+    n_idx = len(results)
 
     note = (f'<p class="note">数据：{source}月线（含OHLC，指数无复权），统计区间至 {END}'
             f'（末月为进行中的月线）；'
@@ -502,6 +506,7 @@ def main():
             f'（顶=顶部月±1月内最高价，底=盘中最低点所在月，进行中事件延伸至最新——'
             f'收盘见底后次月常见盘中新低，如创业板 2024-01 收盘见底、2024-02-05 盘中 1483）；'
             f'回撤事件按之字形算法拆分（反弹/回调 ≥20% 确认拐点），只保留收盘口径跌幅 ≥30% 的事件。'
+            f'科创50 于 2019-12-31 基日发布（基点 1000），历史不足 7 年、事件样本极少，仅作参考。'
             f'{"数据源为同花顺回退源（腾讯行情在本机被WAF拦截），口径与腾讯版完全一致。" if source == "同花顺" else ""}</p>')
 
     dist = (f'<div class="card"><b>分布解读：</b>{n_ev} 次事件中，跌破 -30% 后<b>中位数还要再跌约 '
@@ -526,10 +531,8 @@ th{{background:#f3f4f6}}
 </style></head><body>
 <h1>A股指数历史大暴跌复盘：跌超 30% 之后发生了什么</h1>
 {note}
-<h2>一、三张图看全部大暴跌</h2>
-{h3s[0]}{blocks[0]}
-{h3s[1]}{blocks[1]}
-{h3s[2]}{blocks[2]}
+<h2>一、{n_idx} 张图看全部大暴跌</h2>
+{charts_html}
 <h2>二、关键问题：跌到 -30% 时进场（上杠杆），后面还要跌多少？</h2>
 <p>把每轮大暴跌「第一次收盘跌破顶部 70%」当作进场点，看之后到盘中最低点的<b>最大浮亏</b>（杠杆强平发生在盘中，按极值口径更诚实）：</p>
 {render_entry_table(all_events)}
@@ -561,7 +564,7 @@ th{{background:#f3f4f6}}
         for item in sp.get("reports", []):
             if item.get("id") == "ashare-crash-review-20261105":
                 item["date"] = END
-                item["desc"] = (f"上证指数/深证成指/创业板指大回撤全景统计（数据至 {END}，"
+                item["desc"] = (f"上证指数/深证成指/创业板指/科创50 大回撤全景统计（数据至 {END}，"
                                 f"顶/底点位与跌幅为盘中极值口径）：跌幅、磨底时长、反弹幅度、"
                                 f"收复前高耗时，以及「-30% 后还要再跌多少」的杠杆复盘")
         with open(sp_path, "w", encoding="utf-8") as f:
