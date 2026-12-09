@@ -1,7 +1,15 @@
 {
- "generatedAt": "2026-12-08T16:09:10",
- "count": 59,
+ "generatedAt": "2026-12-09T16:05:32",
+ "count": 60,
  "docs": [
+  {
+   "id": "local-20261209-160532-04a040",
+   "title": "ETF分析报告_2026-12-09",
+   "url": "",
+   "kind": "ETF 技术分析",
+   "date": "2026-12-09",
+   "path": "tdocs/local-20261209-160532-04a040.md"
+  },
   {
    "id": "local-20261208-160910-3b9b3d",
    "title": "Finance报告2026-12-08 16:01:28 WorkBuddy定时分析",
