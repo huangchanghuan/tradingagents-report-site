@@ -1,9 +1,0 @@
-**评级**：增持
-
-**执行摘要**：Direction bullish but sized by the bear case: take a small, staged long in 510500.SS near 6.38 with total exposure capped at roughly 10-12% of the account (1.2x a standard 10% benchmark), not the bull's 12-15%. Execute tranche 1 (~3%) only if the daily close holds above the VWMA at 6.275; tranche 2 (~3%) on confirmed stabilization, not a touch, at 6.00-6.10 (green close, volume not expanding, back above 6.10); tranche 3 (~2-4%) only on a daily close above the 50 SMA 6.739 with volume >= 800M shares, then raise the stop to 6.45-6.50. Hard disaster stop: daily close below 5.80 = unconditional exit, no averaging down; breaching 5.834 halts all adds. Consider IC futures or 500ETF options tail protection before the December FOMC/BoJ windows. Time horizon 1-3 months.
-
-**投资论点**：空头在"当下结构"上事实全部成立：价格6.383低于10 EMA 6.421、50 SMA 6.739、200 SMA 7.845，50/200死叉缺口-1.11，200 SMA自8.1265降至7.8451是regime change，MACD柱三日收缩（0.0792→0.0699→0.0578）且零轴下金叉修复尚未到零轴，RSI自54.31折返46.53——这些都真实。但多头在赔率与证据密度上赢得更多：现价距11-26事件低点5.834仅-8.6%，止损5.80锁定约9.1%风险，向上至6.863/7.282/7.845呈1:1至约2.5:1的不对称；止跌证据链条数多且相互独立——11-27巨量15.86亿股反包（3.85倍量）、RSI/MACD双重底背离、价格站上VWMA 6.275（+1.72%）与布林中轨6.377、布林带宽19.74%压缩至15.23%且下轨自5.95抬升至5.892、12-04尾盘81.39亿放量（环比+268.67%）带政策护盘指纹、10Y国债1.558%构成估值地板——而空方的论据本质上多为下行趋势本身的不同表述。中立派对多方的两处技术性纠正被采纳：其一，原三笔方案中第三笔在6.739入场却仍用5.80止损，单笔风险13.9%，与"确认加码应更紧止损"的逻辑相悖，故确认后止损上移至6.45-6.50；其二，15%等权仓位的账户风险约1.38%（若跳空穿越5.80则2-3%），超出1%预算，故总上限降至约10-12%。保守派的期望值测算（35/65胜率下约-3.3%）说明不能重仓，但其用假设胜率直接推出HOLD，且"等6.739再买止损6.45"的第一目标赔率不足0.5:1，机会成本过高；激进派"坏消息出尽"不可证伪、融券余额周增7.32亿与12-07缩量至6.37亿股说明护盘可能"托而不举"这两点确认为主要风险。改变了观点的条件：日收盘跌破6.275（VWMA）取消试探、跌破5.834停止加仓、跌破5.80无条件清仓；向上方向，日线站上6.421且MACD柱重新扩张则可放宽第二笔条件，站上6.739放量8亿股则趋势确认、按上移止损管理至7.282/7.845分批止盈。此外，基本面估值分位与盈利数据缺失（信息真空）与南向资金口径不适用于510500.SS，故仓位上限为该真空留出折扣。
-
-**目标价**：7.282
-
-**期限**：1-3 months
