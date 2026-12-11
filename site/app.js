@@ -21,6 +21,7 @@
   const $docsList = document.getElementById("docsList");
   const $specialList = document.getElementById("specialList");
   const $tutorialsList = document.getElementById("tutorialsList");
+  const $thinkingList = document.getElementById("thinkingList");
   const $main = document.getElementById("main");
   const $search = document.getElementById("search");
   const $rating = document.getElementById("ratingFilter");
@@ -871,21 +872,22 @@
   }
 
   function renderTutorials() {
-    if (!TUTORIAL_GROUPS.length) {
-      $tutorialsList.innerHTML = "";
-      return;
-    }
-    let html = "";
+    let tu = "", th = "";
     TUTORIAL_GROUPS.forEach(function (g) {
-      html += '<div class="tree-group">' + esc(g.name || "教程") + "</div>";
+      // 「思考」分组渲染为独立顶级区块（与教程同级），其余分组留在教程列表内
+      const target = (g.name === "思考") ? "th" : "tu";
+      let inner = "";
+      if (target === "tu") inner += '<div class="tree-group">' + esc(g.name || "教程") + "</div>";
       (g.items || []).forEach(function (t) {
-        html += '<div class="tree-report sub' + (currentView === "tutorial" && currentId === t.id ? " active" : "") + '" data-id="' + esc(t.id) + '">' +
+        inner += '<div class="tree-report sub' + (currentView === "tutorial" && currentId === t.id ? " active" : "") + '" data-id="' + esc(t.id) + '">' +
           '<span class="badge k-tutorial">' + esc(t.kind || "教程") + "</span>" +
           '<span class="tr-doc-title">' + esc(t.title) + "</span>" +
           "</div>";
       });
+      if (target === "th") th += inner; else tu += inner;
     });
-    $tutorialsList.innerHTML = html;
+    $tutorialsList.innerHTML = tu;
+    if ($thinkingList) $thinkingList.innerHTML = th;
   }
 
   function renderTutorial(t) {
@@ -913,6 +915,10 @@
   }
 
   $tutorialsList.addEventListener("click", function (e) {
+    const item = e.target.closest(".tree-report");
+    if (item) navigate("tutorial", item.dataset.id);
+  });
+  if ($thinkingList) $thinkingList.addEventListener("click", function (e) {
     const item = e.target.closest(".tree-report");
     if (item) navigate("tutorial", item.dataset.id);
   });
