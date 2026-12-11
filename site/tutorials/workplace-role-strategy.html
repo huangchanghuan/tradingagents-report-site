@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一人多岗职场生存策略</title>
+<style>
+  :root {
+    --ink: #263238;
+    --muted: #607d8b;
+    --line: #cfd8dc;
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --red: #d84343;
+    --green: #2e9e6b;
+    --blue: #3b74c4;
+    --amber: #c98a1b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    padding: 28px 20px 50px;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  header { margin-bottom: 22px; }
+  header h1 { font-size: 24px; letter-spacing: 1px; }
+  header p { color: var(--muted); margin-top: 8px; font-size: 14px; line-height: 1.7; }
+
+  section { margin-bottom: 26px; }
+  section > h2 {
+    font-size: 19px; padding: 10px 14px; background: var(--card);
+    border-left: 4px solid var(--blue); border-radius: 8px;
+    box-shadow: 0 1px 6px rgba(38,50,56,.05); margin-bottom: 12px;
+  }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px 16px; box-shadow: 0 2px 10px rgba(38,50,56,.06); margin-bottom: 14px; }
+  .card h3 { font-size: 15px; margin-bottom: 8px; }
+  .card p, .card li { font-size: 13.5px; line-height: 1.9; color: #37474f; }
+  .card ul, .card ol { padding-left: 18px; }
+  .quote {
+    margin: 10px 0; padding: 10px 14px; background: #eef4fb;
+    border-left: 3px solid var(--blue); border-radius: 8px;
+    font-size: 13px; line-height: 1.8; color: #2c4a6e;
+  }
+  .warn {
+    margin: 10px 0; padding: 10px 14px; background: #fff3e0;
+    border-left: 3px solid var(--amber); border-radius: 8px;
+    font-size: 13px; line-height: 1.8; color: #5d4037;
+  }
+  .one { margin-top: 10px; padding: 9px 12px; background: #e8f5e9; border-radius: 8px;
+    font-size: 13px; line-height: 1.8; color: #1b5e20; }
+
+  table { width: 100%; border-collapse: collapse; background: var(--card);
+    border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+    box-shadow: 0 2px 10px rgba(38,50,56,.06); font-size: 13.5px; margin-bottom: 14px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #eceff1; line-height: 1.7; }
+  th { background: #eceff1; font-weight: 500; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+
+  .disclaimer { color: var(--muted); font-size: 12.5px; line-height: 1.8; margin-top: 26px; }
+
+  @media (max-width: 640px) {
+    body { padding: 16px 12px 40px; }
+    header h1 { font-size: 20px; }
+    section > h2 { font-size: 17px; padding: 8px 12px; }
+    .card { padding: 12px 14px; }
+    .card p, .card li { font-size: 12.5px; }
+    table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; font-size: 12.5px; }
+    th, td { padding: 8px 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>一人多岗职场生存策略</h1>
+  <p>小角色在大杂烩分工里的自我保护与利益最大化 · 2026-12-11 · 思考笔记</p>
+  <p>核心结论：这套打法正确的内核是 <b>边界管理 + 风险前置 + 留痕免责 + 精力聚焦</b>；要扔掉的是装傻、摆烂、冷对抗。</p>
+</header>
+
+<section>
+  <h2>一、接活决策：三思升级为四问</h2>
+  <table>
+    <tr><th style="width:10%">顺序</th><th style="width:38%">问题</th><th>动作</th></tr>
+    <tr><td>①</td><td>这件事能不能不做？</td><td>能不做 → 找理由合并 / 否掉，不硬顶</td></tr>
+    <tr><td>②</td><td>能不能别人做？</td><td>有更合适的 owner → 主动推荐："这事 A 更熟，我可以配合"</td></tr>
+    <tr><td>③</td><td>简单且分内？</td><td><b style="color:var(--red)">直接接</b>，快速做完建立"靠谱"信用——这是小角色最贵的资产</td></tr>
+    <tr><td>④</td><td>复杂且分内？</td><td>接，但<b>条件前置</b>（见第二节）</td></tr>
+  </table>
+  <div class="one">原则：活可以多干，但要干得明白——每接一件，要么攒信用，要么拿资源，要么有署名。三样都不占的活，让它死在第①问。</div>
+</section>
+
+<section>
+  <h2>二、复杂分内事：把困难"抛出去"的正确姿势</h2>
+  <div class="card">
+    <p>思路本身是对的——困难提前抛出去，很多事在要资源的过程中就真的不用做了。但<b>说法决定生死</b>：错误版是"这个我做不了"（= 甩锅），正确版是请示式排雷，一次说清三样东西：</p>
+    <div class="quote">
+      "这事我接。要 X 天内出结果，需要：<br>
+      ① A 部门的数据接口（需要您帮忙打招呼）；<br>
+      ② 一个明确口径：Y 方案还是 Z 方案；<br>
+      ③ 上线前需要 B 团队评审排期。<br>
+      资源到位我能保交付；缺哪个，进度和风险就落在那一环，我先同步给您。"
+    </div>
+    <ul>
+      <li><b>提前抛</b>：开工前就抛，不要拖到最后一天才说做不了；</li>
+      <li><b>书面抛</b>：会议说完补一条消息 / 邮件留痕；</li>
+      <li><b>抛给有决策权的人</b>：抛给同事不叫风险同步，叫推诿。</li>
+    </ul>
+    <div class="one">这就是"绑上他"的正式形态：<b>依赖前置 + 风险同步</b>。事没成时，责任链早已画好；事成了，是你会要资源、会管理预期。</div>
+  </div>
+</section>
+
+<section>
+  <h2>三、"不懂就说不了解"——改成不撒谎的版本</h2>
+  <div class="card">
+    <p>装不知道一旦被拆穿（领导问过别人、或你以前明明做过），信用清零，代价比老实人多干三件活大得多。替代话术，效果一样但不埋雷：</p>
+    <div class="quote">"这块我没有实际操盘过，<b>经验上不如 X</b>，建议以他为主；我可以帮你对接、做二道核。"</div>
+    <p><b>少说话的正确形态</b>：不主动揽事、不背后议论、不轻易表态；但对职责内的事该发声就发声。完全不提问题的人在领导眼里不是省心，是没价值——你都不提问题，出了事他第一个想不到保你。</p>
+  </div>
+</section>
+
+<section>
+  <h2>四、节奏管理：分级响应代替"都不秒回"</h2>
+  <table>
+    <tr><th style="width:30%">场景</th><th>做法</th></tr>
+    <tr><td>领导直接 @ 你</td><td>5 分钟内回"收到，预计 X 点给结果"——秒回的是<b>接收确认</b>，不是交付；交付照样可以慢</td></tr>
+    <tr><td>同事请求</td><td>当天集中回复；口头的事转文字："按刚才说的，我排到明天，OK 的话回个确认"</td></tr>
+    <tr><td>跨部门口头安排</td><td>一句"我发个消息同步下"落到群里 / 邮件——<b>口头的不背，书面的都留</b></td></tr>
+    <tr><td>边界</td><td>拖出一天是节奏管理，拖出三天是态度问题。别让"慢"变成可以被一句话定性的人设</td></tr>
+  </table>
+  <div class="one">微信少说话的本质是<b>留痕免责</b>：群里的表态要过脑子，重要的承诺全部落到文字。</div>
+</section>
+
+<section>
+  <h2>五、挑活与亮点：筛选器 + 三道保险</h2>
+  <div class="card">
+    <p><b>亮点公式</b>：亮点 = 领导关注的重点 × 有成果展示的场合 × 能署你的名。完成领导关注的事确实是最大亮点来源，但注意：领导关注但<b>没保险的苦活</b>照样会坑你。接之前先上三道保险：</p>
+    <ol>
+      <li>让领导指定你来干（哪怕是你暗示的）——"领导安排的"；</li>
+      <li>方案先群发评审——"大家确认过的"；</li>
+      <li>中间卡点及时上报——"我 3 号就同步过风险"。</li>
+    </ol>
+    <p>三道保险下来：做好了有功，做砸了是流程问题。<b>没保险的苦活</b>，用第二节的"条件前置"让它变得有资源，或者让它死在四问第①问。</p>
+  </div>
+</section>
+
+<section>
+  <h2>六、三个不要碰的慢性毒药</h2>
+  <div class="card">
+    <ul>
+      <li><b>摆烂水时间、被骂也无所谓</b>——这个岗位最值钱的不是工资，是"这人靠谱"的评价。它决定好活找不找你、优化名单里有没有你、背调怎么说。给多少钱干多少事没错，但<b>别把信用当工资花</b>。</li>
+      <li><b>装不懂的谎</b>——拆穿成本太高，用第三节的话术替代，同样省事。</li>
+      <li><b>冷对抗（领导骂也不回应）</b>——解决不了任何问题，只会把"能力问题"升级成"态度问题"。前者能改进，后者直接出局。</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>七、一句话总结</h2>
+  <div class="card">
+    <p><b>内核四件套</b>：边界管理（四问接活）· 风险前置（资源先行）· 留痕免责（书面同步）· 精力聚焦（只做有署名价值的事）。</p>
+    <div class="one">前者让你在小角色的位置上活得又稳又不吃亏；装傻、摆烂、冷对抗这三样，只会让你在第一轮优化里就上名单。利益要算，信用更要算——信用是你将来谈价的筹码。</div>
+  </div>
+</section>
+
+<p class="disclaimer">个人思考笔记，仅供自我参考 · 生成于 2026-12-11 · 不构成对任何组织或个人的行为建议</p>
+
+</div>
+</body>
+</html>
