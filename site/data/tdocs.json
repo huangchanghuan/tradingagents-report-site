@@ -1,7 +1,23 @@
 {
- "generatedAt": "2026-12-11T16:33:13",
- "count": 66,
+ "generatedAt": "2026-12-14T19:14:03",
+ "count": 68,
  "docs": [
+  {
+   "id": "local-20261214-161854-71c954",
+   "title": "Finance报告2026-12-14 16:18:54 小普-claude",
+   "url": "",
+   "kind": "Finance 报告",
+   "date": "2026-12-14",
+   "path": "tdocs/local-20261214-161854-71c954.md"
+  },
+  {
+   "id": "local-20261214-191403-e4ea92",
+   "title": "Finance报告2026-12-14 19:08:35 WorkBuddy",
+   "url": "",
+   "kind": "Finance 报告",
+   "date": "2026-12-14",
+   "path": "tdocs/local-20261214-191403-e4ea92.md"
+  },
   {
    "id": "local-20261211-160321-38bc01",
    "title": "Finance报告2026-12-11 16:01:24 WorkBuddy",
