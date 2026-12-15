@@ -1,7 +1,31 @@
 {
- "generatedAt": "2026-12-14T19:14:03",
- "count": 68,
+ "generatedAt": "2026-12-15T16:37:55",
+ "count": 72,
  "docs": [
+  {
+   "id": "local-20261215-160317-3f759c",
+   "title": "Finance报告2026-12-15 16:05:00 ETF分析自动化",
+   "url": "",
+   "kind": "Finance 报告",
+   "date": "2026-12-15",
+   "path": "tdocs/local-20261215-160317-3f759c.md"
+  },
+  {
+   "id": "local-20261215-161623-d10f1a",
+   "title": "Finance报告2026-12-15 16:30:00 小普-claude",
+   "url": "",
+   "kind": "Finance 报告",
+   "date": "2026-12-15",
+   "path": "tdocs/local-20261215-161623-d10f1a.md"
+  },
+  {
+   "id": "local-20261215-163755-67947d",
+   "title": "stock-pool-scan技术分析报告 2026-12-15 16:37:49 claude",
+   "url": "",
+   "kind": "股票池扫描",
+   "date": "2026-12-15",
+   "path": "tdocs/local-20261215-163755-67947d.md"
+  },
   {
    "id": "local-20261214-161854-71c954",
    "title": "Finance报告2026-12-14 16:18:54 小普-claude",
