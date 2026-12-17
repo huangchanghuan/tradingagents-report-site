@@ -1,7 +1,31 @@
 {
- "generatedAt": "2026-12-16T16:39:49",
- "count": 74,
+ "generatedAt": "2026-12-17T16:35:42",
+ "count": 77,
  "docs": [
+  {
+   "id": "local-20261217-160320-653647",
+   "title": "Finance报告2026-12-17 16:03:25 小普-claude",
+   "url": "",
+   "kind": "Finance 报告",
+   "date": "2026-12-17",
+   "path": "tdocs/local-20261217-160320-653647.md"
+  },
+  {
+   "id": "local-20261217-162418-071531",
+   "title": "Finance报告2026-12-17 16:10:00 小普-claude",
+   "url": "",
+   "kind": "Finance 报告",
+   "date": "2026-12-17",
+   "path": "tdocs/local-20261217-162418-071531.md"
+  },
+  {
+   "id": "local-20261217-163542-595233",
+   "title": "stock-pool-scan技术分析报告 2026-12-17 16:35:21 claude",
+   "url": "",
+   "kind": "股票池扫描",
+   "date": "2026-12-17",
+   "path": "tdocs/local-20261217-163542-595233.md"
+  },
   {
    "id": "local-20261216-160446-8aae89",
    "title": "Finance报告2026-12-16 16:04:46 WorkBuddy",
