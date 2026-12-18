@@ -1,7 +1,31 @@
 {
- "generatedAt": "2026-12-17T16:35:42",
- "count": 77,
+ "generatedAt": "2026-12-18T16:24:28",
+ "count": 80,
  "docs": [
+  {
+   "id": "local-20261218-160334-078120",
+   "title": "Finance报告2026-12-18 16:03:00 WorkBuddy-ETF自动化",
+   "url": "",
+   "kind": "Finance 报告",
+   "date": "2026-12-18",
+   "path": "tdocs/local-20261218-160334-078120.md"
+  },
+  {
+   "id": "local-20261218-160628-8c78bf",
+   "title": "Finance报告2026-12-18 16:05:00 小普-claude",
+   "url": "",
+   "kind": "Finance 报告",
+   "date": "2026-12-18",
+   "path": "tdocs/local-20261218-160628-8c78bf.md"
+  },
+  {
+   "id": "local-20261218-162428-dccf77",
+   "title": "stock-pool-scan技术分析报告 2026-12-18 16:24:10 claude",
+   "url": "",
+   "kind": "股票池扫描",
+   "date": "2026-12-18",
+   "path": "tdocs/local-20261218-162428-dccf77.md"
+  },
   {
    "id": "local-20261217-160320-653647",
    "title": "Finance报告2026-12-17 16:03:25 小普-claude",
