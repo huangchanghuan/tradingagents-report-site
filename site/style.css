@@ -664,6 +664,16 @@ body.dark .ev-line .ev-label { background: rgba(20,24,34,.75); }
   margin: 6px 2px 6px;
   letter-spacing: .5px;
 }
+/* 可折叠的区块标签（思考菜单等） */
+.section-label.collapsible { cursor: pointer; user-select: none; display: flex; align-items: center; gap: 4px; }
+.section-label.collapsible .sl-arrow { margin-left: auto; font-size: 10px; transition: transform .18s; opacity: .7; }
+.section-label.collapsible.collapsed .sl-arrow { transform: rotate(-90deg); }
+nav.nav-collapsed { display: none; }
+/* 二级组折叠（原文等） */
+.tree-group.collapsible2 { cursor: pointer; user-select: none; display: flex; align-items: center; gap: 4px; }
+.tree-group.collapsible2 .tg-arrow { margin-left: auto; font-size: 9px; transition: transform .18s; opacity: .7; }
+.tree-group.collapsible2.collapsed .tg-arrow { transform: rotate(-90deg); }
+.tree-group-items.collapsed { display: none; }
 .badge.k-fin   { background: #e8f0fe; color: #1a56db; margin-left: 0; }
 .badge.k-scan  { background: #f3e8ff; color: #7c3aed; margin-left: 0; }
 .badge.k-etf   { background: #e0f5f0; color: #0f766e; margin-left: 0; }

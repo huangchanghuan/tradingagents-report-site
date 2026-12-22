@@ -875,17 +875,22 @@
   function renderTutorials() {
     let tu = "", th = "";
     TUTORIAL_GROUPS.forEach(function (g) {
-      // 「思考」分组渲染为独立顶级区块（与教程同级）；「原文」是其下的二级组（带组标题）
+      // 「思考」分组渲染为独立顶级区块（与教程同级）；「原文」是其下的二级组（可折叠，带组标题）
       const inThinking = (g.name === "思考" || g.name === "原文");
       const target = inThinking ? "th" : "tu";
       let inner = "";
-      if (target === "tu" || g.name === "原文") inner += '<div class="tree-group">' + esc(g.name || "教程") + "</div>";
+      if (target === "tu" || g.name === "原文") {
+        const collapsed = g.name === "原文" && localStorage.getItem("ui.group.orig.collapsed") === "1";
+        inner += '<div class="tree-group collapsible2' + (collapsed ? " collapsed" : "") + '" data-cgroup="原文">原文<span class="tg-arrow">▾</span></div>';
+        inner += '<div class="tree-group-items' + (collapsed ? " collapsed" : "") + '" data-cgroup="原文">';
+      }
       (g.items || []).forEach(function (t) {
         inner += '<div class="tree-report sub' + (currentView === "tutorial" && currentId === t.id ? " active" : "") + '" data-id="' + esc(t.id) + '">' +
           '<span class="badge k-tutorial">' + esc(t.kind || "教程") + "</span>" +
           '<span class="tr-doc-title">' + esc(t.title) + "</span>" +
           "</div>";
       });
+      if (g.name === "原文") inner += "</div>";
       if (target === "th") th += inner; else tu += inner;
     });
     $tutorialsList.innerHTML = tu;
@@ -921,9 +926,34 @@
     if (item) navigate("tutorial", item.dataset.id);
   });
   if ($thinkingList) $thinkingList.addEventListener("click", function (e) {
+    // 「原文」二级组头：折叠/展开（状态记忆）
+    const grp = e.target.closest(".tree-group.collapsible2");
+    if (grp) {
+      const collapsed = !grp.classList.contains("collapsed");
+      grp.classList.toggle("collapsed", collapsed);
+      const items = $thinkingList.querySelector('.tree-group-items[data-cgroup="' + grp.dataset.cgroup + '"]');
+      if (items) items.classList.toggle("collapsed", collapsed);
+      localStorage.setItem("ui.group.orig.collapsed", collapsed ? "1" : "0");
+      return;
+    }
     const item = e.target.closest(".tree-report");
     if (item) navigate("tutorial", item.dataset.id);
   });
+
+  // 「💭 思考」区块标签：点击折叠/展开整个思考菜单（状态记忆）
+  const $thinkingToggle = document.getElementById("thinkingToggle");
+  if ($thinkingToggle && $thinkingList) {
+    if (localStorage.getItem("ui.thinking.collapsed") === "1") {
+      $thinkingToggle.classList.add("collapsed");
+      $thinkingList.classList.add("nav-collapsed");
+    }
+    $thinkingToggle.addEventListener("click", function () {
+      const collapsed = !$thinkingToggle.classList.contains("collapsed");
+      $thinkingToggle.classList.toggle("collapsed", collapsed);
+      $thinkingList.classList.toggle("nav-collapsed", collapsed);
+      localStorage.setItem("ui.thinking.collapsed", collapsed ? "1" : "0");
+    });
+  }
 
   // ---------- 日期筛选 ----------
   function daysAgoISO(n) {
