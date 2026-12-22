@@ -270,13 +270,17 @@ def analyze(symbol, months, closes, highs, lows):
         if dd > -0.30:
             continue
         ongoing = not (ci and cj)
-        # 盘中极值窗口：顶=顶部月±1 月内最高；底=顶部次月~序列末（进行中）或底部月+1
-        pv_hi = max(highs[max(i - 1, 0):min(i + 2, j0 + 1)])
+        # 盘中极值窗口：整个上行段（前一个已确认 L 拐点 → 顶部月+1），再并入顶部月
+        # 与底部月之间的高点。此前用「顶部月±1 月」会漏掉比收盘顶部早多个月的盘中顶
+        # （科创50：收盘顶 2021-07，盘中顶 2020-07「上市即巅峰」1726.19）。
+        prev_l = pivots[k - 1][0] if k > 0 and pivots[k - 1][1] == "L" else 0
         lo_end = (n if ongoing else min(j0 + 2, n))
         lo_seg = lows[i + 1:lo_end]
         j = i + 1 + lo_seg.index(min(lo_seg))   # 盘中最低点所在月 = 真正的底部月
-        pv_hi = max(pv_hi, max(highs[i + 1:j + 1]) if j > i else pv_hi)  # 顶部月与底部月之间的新高也归入顶部
-        peak, trough = months[i], months[j]
+        leg_hi = highs[prev_l:j + 1]
+        pv_hi = max(leg_hi)
+        peak_i = prev_l + leg_hi.index(pv_hi)   # 盘中最高所在月 = 真正的顶部月
+        peak, trough = months[peak_i], months[j]
         tv_lo = lows[j]
         dd_ext = tv_lo / pv_hi - 1
         # 收复前高：底部月之后首个 close >= 顶部月 close 的月份
@@ -315,7 +319,7 @@ def analyze(symbol, months, closes, highs, lows):
         events.append({
             "peak": peak, "pv": closes[i], "pv_hi": pv_hi, "trough": trough,
             "tv": closes[j0], "tv_lo": tv_lo,
-            "dd": dd, "dd_ext": dd_ext, "dur": j - i, "recover": rec,
+            "dd": dd, "dd_ext": dd_ext, "dur": j - peak_i, "recover": rec,
             "ongoing": ongoing,
             "r12": r12, "r24": r24, "rall": rall,
             "entry": months[entry] if entry is not None else trough,
