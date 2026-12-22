@@ -1,7 +1,15 @@
 {
- "generatedAt": "2026-12-21T16:16:02",
- "count": 83,
+ "generatedAt": "2026-12-22T16:03:01",
+ "count": 84,
  "docs": [
+  {
+   "id": "local-20261222-160301-e05c8e",
+   "title": "Finance报告2026-12-22 16:05:00 WorkBuddy每日ETF分析",
+   "url": "",
+   "kind": "Finance 报告",
+   "date": "2026-12-22",
+   "path": "tdocs/local-20261222-160301-e05c8e.md"
+  },
   {
    "id": "local-20261221-160246-97d307",
    "title": "Finance报告2026-12-21 16:02:35 WorkBuddy",
