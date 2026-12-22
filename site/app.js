@@ -875,10 +875,11 @@
   function renderTutorials() {
     let tu = "", th = "";
     TUTORIAL_GROUPS.forEach(function (g) {
-      // 「思考」分组渲染为独立顶级区块（与教程同级），其余分组留在教程列表内
-      const target = (g.name === "思考") ? "th" : "tu";
+      // 「思考」分组渲染为独立顶级区块（与教程同级）；「原文」是其下的二级组（带组标题）
+      const inThinking = (g.name === "思考" || g.name === "原文");
+      const target = inThinking ? "th" : "tu";
       let inner = "";
-      if (target === "tu") inner += '<div class="tree-group">' + esc(g.name || "教程") + "</div>";
+      if (target === "tu" || g.name === "原文") inner += '<div class="tree-group">' + esc(g.name || "教程") + "</div>";
       (g.items || []).forEach(function (t) {
         inner += '<div class="tree-report sub' + (currentView === "tutorial" && currentId === t.id ? " active" : "") + '" data-id="' + esc(t.id) + '">' +
           '<span class="badge k-tutorial">' + esc(t.kind || "教程") + "</span>" +
