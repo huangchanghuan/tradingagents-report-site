@@ -1,16 +1,16 @@
 {
- "generatedAt": "2026-12-22T16:45:49",
+ "generatedAt": "2026-12-23T17:36:45",
  "source": "C:\\Users\\Administrator\\.tradingagents\\logs\\reports",
- "count": 12,
+ "count": 18,
  "brief": {
-  "start": "12-15",
-  "end": "12-22",
-  "reportCount": 12,
+  "start": "12-16",
+  "end": "12-23",
+  "reportCount": 18,
   "stockCount": 6,
   "buyCount": 0,
   "overweightCount": 0,
-  "holdCount": 1,
-  "sellCount": 5,
+  "holdCount": 2,
+  "sellCount": 4,
   "bigChance": [
    "指数深坑回调，对比历史和各种数据，直接重仓杠杆买指数反弹，反弹减仓兑现。"
   ],
@@ -23,15 +23,453 @@
   "failLesson": "必须有计划。盈利后，最重要的是锁住利润，重点考虑什么时候离场，不要变成亏本了。"
  },
  "strategy": [
-  "市场判断：空头主导，市场环境很差——近一周 买入 0 / 增持 0 / 中性 1 / 减持·卖出 5（平均评级分 -1.7）。",
+  "市场判断：空头主导，市场环境很差——近一周 买入 0 / 增持 0 / 中性 2 / 减持·卖出 4（平均评级分 -0.8）。",
   "是否右侧：尚在左侧，不要抄底，不做的模式不做，等待放量收复关键均线再入场。",
   "仓位建议：空仓止损，严格执行止损纪律，耐心等待右侧信号。",
   "若只有空仓和满仓两个选择：空仓。",
-  "风险纪律：510300.SS、588200.SS、512100.SS、159949.SZ、513750.SS 评级偏空，已持仓的立即严格执行止损，未持仓的不要接飞刀。",
+  "风险纪律：510500.SS、510300.SS、513750.SS、159949.SZ 评级偏空，已持仓的立即严格执行止损，未持仓的不要接飞刀。",
   "评级阶梯：Buy（买入）→ Overweight（增持）→ Hold（持有）→ Reduce（减持）→ Sell（卖出）；买入=标准配置甚至满配立即建仓，增持=分批小仓位挂确认条件，持有=不新开仓。",
   "（以上为基于近一周报告评级的规则化推断，不构成投资建议）"
  ],
  "reports": [
+  {
+   "id": "510500.SS_20261223_173030",
+   "ticker": "510500.SS",
+   "name": "南方中证500ETF / 中证500指数",
+   "date": "2026-12-23",
+   "rating": "减持",
+   "generated": "2026-12-23 17:30:30",
+   "target": "6.188",
+   "horizon": "2-4 weeks（信号验证与触发线驱动）",
+   "summary": "对 510500.SS 执行\"减配而非清仓做空\"的 Underweight：将总敞口降至标准配置的 1/3 至 1/2（视调用方当前仓位等比换算，超配者多减、已低于标准者不新增卖出）。执行上，不将主减仓砸在 6.41 当前价位（12/23 收于当日振幅 11% 分位、缩量 18.6%，是最弱价位）：…",
+   "stamp": "20261223_173030",
+   "files": {
+    "complete": {
+     "path": "complete_report.md",
+     "label": "完整报告"
+    },
+    "analysts": [
+     {
+      "path": "1_analysts/fundamentals.md",
+      "label": "基本面分析师"
+     },
+     {
+      "path": "1_analysts/market.md",
+      "label": "市场分析师"
+     },
+     {
+      "path": "1_analysts/news.md",
+      "label": "新闻分析师"
+     }
+    ],
+    "research": [
+     {
+      "path": "2_research/bear.md",
+      "label": "空方观点"
+     },
+     {
+      "path": "2_research/bull.md",
+      "label": "多方观点"
+     },
+     {
+      "path": "2_research/manager.md",
+      "label": "研究经理"
+     }
+    ],
+    "trading": [
+     {
+      "path": "3_trading/trader.md",
+      "label": "交易员"
+     }
+    ],
+    "risk": [
+     {
+      "path": "4_risk/aggressive.md",
+      "label": "激进派"
+     },
+     {
+      "path": "4_risk/conservative.md",
+      "label": "保守派"
+     },
+     {
+      "path": "4_risk/neutral.md",
+      "label": "中立派"
+     }
+    ],
+    "decision": [
+     {
+      "path": "5_portfolio/decision.md",
+      "label": "最终决策"
+     }
+    ]
+   },
+   "aux": "data/kline/510500.SS_20261223_173030.json"
+  },
+  {
+   "id": "510300.SS_20261223_171931",
+   "ticker": "510300.SS",
+   "name": "沪深300ETF，上海证券交易所",
+   "date": "2026-12-23",
+   "rating": "减持",
+   "generated": "2026-12-23 17:19:31",
+   "target": "3.9",
+   "horizon": "1–3 months（1 月政策窗口及 3.952/4.083 决断线主导）",
+   "summary": "对 510300.SS 执行 Underweight：以标准配置 10% 为基准，立即在 4.003 附近将敞口削减至 3%–4%（标准配置的 30%–40%），如未减完则在 4.083–4.105 压力带只减不加。剩余底仓唯一硬止损为收盘跌破 3.952（17 个月低点）无条件清出，不看滞后的份额…",
+   "stamp": "20261223_171931",
+   "files": {
+    "complete": {
+     "path": "complete_report.md",
+     "label": "完整报告"
+    },
+    "analysts": [
+     {
+      "path": "1_analysts/fundamentals.md",
+      "label": "基本面分析师"
+     },
+     {
+      "path": "1_analysts/market.md",
+      "label": "市场分析师"
+     },
+     {
+      "path": "1_analysts/news.md",
+      "label": "新闻分析师"
+     }
+    ],
+    "research": [
+     {
+      "path": "2_research/bear.md",
+      "label": "空方观点"
+     },
+     {
+      "path": "2_research/bull.md",
+      "label": "多方观点"
+     },
+     {
+      "path": "2_research/manager.md",
+      "label": "研究经理"
+     }
+    ],
+    "trading": [
+     {
+      "path": "3_trading/trader.md",
+      "label": "交易员"
+     }
+    ],
+    "risk": [
+     {
+      "path": "4_risk/aggressive.md",
+      "label": "激进派"
+     },
+     {
+      "path": "4_risk/conservative.md",
+      "label": "保守派"
+     },
+     {
+      "path": "4_risk/neutral.md",
+      "label": "中立派"
+     }
+    ],
+    "decision": [
+     {
+      "path": "5_portfolio/decision.md",
+      "label": "最终决策"
+     }
+    ]
+   },
+   "aux": "data/kline/510300.SS_20261223_171931.json"
+  },
+  {
+   "id": "512100.SS_20261223_171855",
+   "ticker": "512100.SS",
+   "name": "南方中证1000ETF，跟踪中证1000指数 000852",
+   "date": "2026-12-23",
+   "rating": "持有",
+   "generated": "2026-12-23 17:18:55",
+   "target": "2.55",
+   "horizon": "2-4周（触发驱动）",
+   "summary": "对512100.SS维持标准配置持有：现价2.441既不是建仓点也不是清仓点，不追空也不主动加仓。设双向机械触发：向上——日收盘站上2.496–2.503三线密集区（10 EMA/布林中轨/VWMA）且量能回升至25亿股以上，分批加仓至Overweight（首批不超计划额度40%，第二批待收盘站稳5…",
+   "stamp": "20261223_171855",
+   "files": {
+    "complete": {
+     "path": "complete_report.md",
+     "label": "完整报告"
+    },
+    "analysts": [
+     {
+      "path": "1_analysts/fundamentals.md",
+      "label": "基本面分析师"
+     },
+     {
+      "path": "1_analysts/market.md",
+      "label": "市场分析师"
+     },
+     {
+      "path": "1_analysts/news.md",
+      "label": "新闻分析师"
+     }
+    ],
+    "research": [
+     {
+      "path": "2_research/bear.md",
+      "label": "空方观点"
+     },
+     {
+      "path": "2_research/bull.md",
+      "label": "多方观点"
+     },
+     {
+      "path": "2_research/manager.md",
+      "label": "研究经理"
+     }
+    ],
+    "trading": [
+     {
+      "path": "3_trading/trader.md",
+      "label": "交易员"
+     }
+    ],
+    "risk": [
+     {
+      "path": "4_risk/aggressive.md",
+      "label": "激进派"
+     },
+     {
+      "path": "4_risk/conservative.md",
+      "label": "保守派"
+     },
+     {
+      "path": "4_risk/neutral.md",
+      "label": "中立派"
+     }
+    ],
+    "decision": [
+     {
+      "path": "5_portfolio/decision.md",
+      "label": "最终决策"
+     }
+    ]
+   },
+   "aux": "data/kline/512100.SS_20261223_171855.json"
+  },
+  {
+   "id": "588200.SS_20261223_171045",
+   "ticker": "588200.SS",
+   "name": "科创芯片ETF嘉实",
+   "date": "2026-12-23",
+   "rating": "持有",
+   "generated": "2026-12-23 17:10:45",
+   "target": "未提供",
+   "horizon": "触发器驱动，2-4周内若任一方向触发器未触发且价格持续横盘，重估",
+   "summary": "对588200.SS维持Hold但采纳中立派的修剪版：现有仓位不加不减，若名义仓位超19%上限（1%账户风险÷5.22%ATR）仅在反弹中修剪到位，不在0.834现价砍仓。删除原计划\"触发后加至标准仓位110%–120%\"条款；加仓确认条件为日收盘站上0.878且MACD负柱连续两至三日收窄、量能高…",
+   "stamp": "20261223_171045",
+   "files": {
+    "complete": {
+     "path": "complete_report.md",
+     "label": "完整报告"
+    },
+    "analysts": [
+     {
+      "path": "1_analysts/fundamentals.md",
+      "label": "基本面分析师"
+     },
+     {
+      "path": "1_analysts/market.md",
+      "label": "市场分析师"
+     },
+     {
+      "path": "1_analysts/news.md",
+      "label": "新闻分析师"
+     }
+    ],
+    "research": [
+     {
+      "path": "2_research/bear.md",
+      "label": "空方观点"
+     },
+     {
+      "path": "2_research/bull.md",
+      "label": "多方观点"
+     },
+     {
+      "path": "2_research/manager.md",
+      "label": "研究经理"
+     }
+    ],
+    "trading": [
+     {
+      "path": "3_trading/trader.md",
+      "label": "交易员"
+     }
+    ],
+    "risk": [
+     {
+      "path": "4_risk/aggressive.md",
+      "label": "激进派"
+     },
+     {
+      "path": "4_risk/conservative.md",
+      "label": "保守派"
+     },
+     {
+      "path": "4_risk/neutral.md",
+      "label": "中立派"
+     }
+    ],
+    "decision": [
+     {
+      "path": "5_portfolio/decision.md",
+      "label": "最终决策"
+     }
+    ]
+   },
+   "aux": "data/kline/588200.SS_20261223_171045.json"
+  },
+  {
+   "id": "513750.SS_20261223_170457",
+   "ticker": "513750.SS",
+   "name": "沪市港股科技类跨境ETF",
+   "date": "2026-12-23",
+   "rating": "减持",
+   "generated": "2026-12-23 17:04:57",
+   "target": "1.302",
+   "horizon": "1-3 months",
+   "summary": "对 513750.SS 执行减持（Underweight）而非清仓做空：现价 1.351 处于 1.29–1.40 基准震荡区间中上部、两连阳之后，禁止新增建仓。存量多头反弹进入 1.3637–1.393 阻力带（50SMA+布林上轨+11-30高点）分批减持，敞口与既有港股/中国金融敞口合并计算、…",
+   "stamp": "20261223_170457",
+   "files": {
+    "complete": {
+     "path": "complete_report.md",
+     "label": "完整报告"
+    },
+    "analysts": [
+     {
+      "path": "1_analysts/fundamentals.md",
+      "label": "基本面分析师"
+     },
+     {
+      "path": "1_analysts/market.md",
+      "label": "市场分析师"
+     },
+     {
+      "path": "1_analysts/news.md",
+      "label": "新闻分析师"
+     }
+    ],
+    "research": [
+     {
+      "path": "2_research/bear.md",
+      "label": "空方观点"
+     },
+     {
+      "path": "2_research/bull.md",
+      "label": "多方观点"
+     },
+     {
+      "path": "2_research/manager.md",
+      "label": "研究经理"
+     }
+    ],
+    "trading": [
+     {
+      "path": "3_trading/trader.md",
+      "label": "交易员"
+     }
+    ],
+    "risk": [
+     {
+      "path": "4_risk/aggressive.md",
+      "label": "激进派"
+     },
+     {
+      "path": "4_risk/conservative.md",
+      "label": "保守派"
+     },
+     {
+      "path": "4_risk/neutral.md",
+      "label": "中立派"
+     }
+    ],
+    "decision": [
+     {
+      "path": "5_portfolio/decision.md",
+      "label": "最终决策"
+     }
+    ]
+   },
+   "aux": "data/kline/513750.SS_20261223_170457.json"
+  },
+  {
+   "id": "159949.SZ_20261223_165228",
+   "ticker": "159949.SZ",
+   "name": "创业板50ETF",
+   "date": "2026-12-23",
+   "rating": "卖出",
+   "generated": "2026-12-23 16:52:28",
+   "target": "未提供",
+   "horizon": "1–3个月（触发条件驱动）",
+   "summary": "对159949.SZ执行卖出：立即将持仓降至标准仓位的25%以下（中枢10%–20%，作为过渡仓而非目标仓位），不设任何\"等反弹\"为前提。若未来1–3个交易日反抽至1.005–1.025（10 EMA至1.0485–1.05双重放量供给区），分批出清至零——反抽是奖励不是条件；若日收盘跌破0.978…",
+   "stamp": "20261223_165228",
+   "files": {
+    "complete": {
+     "path": "complete_report.md",
+     "label": "完整报告"
+    },
+    "analysts": [
+     {
+      "path": "1_analysts/fundamentals.md",
+      "label": "基本面分析师"
+     },
+     {
+      "path": "1_analysts/market.md",
+      "label": "市场分析师"
+     },
+     {
+      "path": "1_analysts/news.md",
+      "label": "新闻分析师"
+     }
+    ],
+    "research": [
+     {
+      "path": "2_research/bear.md",
+      "label": "空方观点"
+     },
+     {
+      "path": "2_research/bull.md",
+      "label": "多方观点"
+     },
+     {
+      "path": "2_research/manager.md",
+      "label": "研究经理"
+     }
+    ],
+    "trading": [
+     {
+      "path": "3_trading/trader.md",
+      "label": "交易员"
+     }
+    ],
+    "risk": [
+     {
+      "path": "4_risk/aggressive.md",
+      "label": "激进派"
+     },
+     {
+      "path": "4_risk/conservative.md",
+      "label": "保守派"
+     },
+     {
+      "path": "4_risk/neutral.md",
+      "label": "中立派"
+     }
+    ],
+    "decision": [
+     {
+      "path": "5_portfolio/decision.md",
+      "label": "最终决策"
+     }
+    ]
+   },
+   "aux": "data/kline/159949.SZ_20261223_165228.json"
+  },
   {
    "id": "510300.SS_20261222_163926",
    "ticker": "510300.SS",
