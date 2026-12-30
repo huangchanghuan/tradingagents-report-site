@@ -527,6 +527,8 @@ def main() -> int:
     ap.add_argument("--src", default=str(SRC), help="报告源目录")
     ap.add_argument("--keep-days", type=int, default=3,
                     help="站点只保留最近 N 天的报告（按目录名日期，含今天），0=不限制；默认 3")
+    ap.add_argument("--skip-refresh", action="store_true",
+                    help="跳过末尾的专题页刷新脚本（已在外部手动刷新/脚本节流时使用，避免总时长超过后台 10 分钟上限）")
     args = ap.parse_args()
     src = Path(args.src)
 
@@ -666,6 +668,9 @@ def main() -> int:
         ("两融余额", ROOT / "scripts" / "sync_margin.py", 180),
         ("国家队复盘", ROOT / "scripts" / "gen_nt_review.py", 300),
     ]:
+        if args.skip_refresh:
+            print(f"[{label}] 刷新跳过（--skip-refresh，请确认已在外部手动刷新）")
+            continue
         if script.exists():
             try:
                 import subprocess

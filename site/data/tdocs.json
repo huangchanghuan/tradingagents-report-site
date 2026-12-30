@@ -1,7 +1,23 @@
 {
- "generatedAt": "2026-12-28T16:03:15",
- "count": 92,
+ "generatedAt": "2026-12-30T16:03:05",
+ "count": 94,
  "docs": [
+  {
+   "id": "local-20261230-160305-ac7564",
+   "title": "Finance报告2026-12-30 16:01:18 WorkBuddy-ETF自动化",
+   "url": "",
+   "kind": "Finance 报告",
+   "date": "2026-12-30",
+   "path": "tdocs/local-20261230-160305-ac7564.md"
+  },
+  {
+   "id": "local-20261229-160401-cd3b74",
+   "title": "Finance报告2026-12-29 16:01:31 小普-ETF分析自动化",
+   "url": "",
+   "kind": "Finance 报告",
+   "date": "2026-12-29",
+   "path": "tdocs/local-20261229-160401-cd3b74.md"
+  },
   {
    "id": "local-20261228-160315-e525d8",
    "title": "Finance报告2026-12-28 16:03:49 WorkBuddy-ETF分析",
