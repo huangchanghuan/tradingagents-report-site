@@ -371,6 +371,22 @@ def build_aux(rid: str, ticker: str, dirpath: Path, entry: dict, stamp: str = ""
     out = KLINE_DIR / f"{rid}.json"
     if out.exists():
         entry["aux"] = f"data/kline/{rid}.json"
+        # 自愈：当日报告的 json 若 candles 为 null（行情接口被拦/节流），重新拉取填充
+        st = stamp_to_dt(stamp)
+        if st and st.date() == datetime.now().date():
+            try:
+                cur = json.loads(out.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                cur = None
+            if cur is not None and not cur.get("candles"):
+                try:
+                    cur["candles"] = fetch_kline(ticker)
+                except Exception as exc:  # noqa: BLE001
+                    print(f"  [K线重试失败] {ticker}: {exc}")
+                    return
+                if cur.get("candles"):
+                    out.write_text(json.dumps(cur, ensure_ascii=False), encoding="utf-8")
+                    print(f"  [K线自愈] {ticker}: {len(cur['candles'])} 根")
         return
     st = stamp_to_dt(stamp)
     if not st or st.date() != datetime.now().date():
